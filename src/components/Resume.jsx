@@ -32,9 +32,9 @@ const portfolioProjects = [
     role: "Software Engineer",
     bullets: [
       "Engineered a dynamic form rendering engine that automatically converted SQL schemas into fully validated interfaces using Formik and Yup.",
-      "Optimized rendering performance and state management across the platform by leveraging advanced React Hooks, Redux, and RxJS.",
-      "Delivered complex custom features and drove frontend R&D, significantly improving system scalability and development velocity.",
-      "Executed critical technical platform enhancements that served as key differentiators, directly contributing to the acquisition of 3 new clients."
+      "Improved rendering performance and state management across the platform using React Hooks, Redux and RxJS.",
+      "Built complex custom features and led frontend R&D, improving scalability and development speed.",
+      "Shipped platform improvements that helped win 3 new clients."
     ],
     techUsed: ["React", "Redux", "TypeScript", "ReactFlow", "Formik", "RxJS", "Yup", "Grommet", "Styled-components", "AWS"],
   },
@@ -56,7 +56,7 @@ export default function Resume() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.8 }}
-      className="min-h-screen pt-32 pb-24 px-6 md:px-gutter max-w-[1000px] mx-auto w-full relative z-20 text-left bg-[#000000]"
+      className="min-h-screen pt-32 pb-24 px-6 md:px-gutter max-w-[1000px] mx-auto w-full relative z-20 text-left bg-paper"
     >
       {/* Header Info */}
       <div className="border-b border-border-muted/20 pb-12 mb-16">
@@ -65,7 +65,7 @@ export default function Resume() {
             <span className="font-sans text-xs font-semibold text-outline uppercase tracking-wider">
               Resume
             </span>
-            <h1 className="font-serif text-3xl md:text-5xl text-white font-extrabold uppercase leading-tight tracking-tight">
+            <h1 className="font-serif text-3xl md:text-5xl text-ink font-extrabold uppercase leading-tight tracking-tight">
               BHANU PRATAP SINGH CHAUHAN
             </h1>
             <p className="font-sans text-[14px] text-on-surface-variant font-medium">
@@ -76,7 +76,7 @@ export default function Resume() {
           <a
             href={resumepdf}
             download
-            className="flex items-center gap-3 border border-white/20 hover:border-white text-white hover:text-black hover:bg-white px-5 py-3 rounded-none font-sans text-xs font-bold uppercase tracking-wider transition-all duration-300"
+            className="flex items-center gap-3 border border-line hover:border-ink text-ink hover:text-paper hover:bg-ink px-5 py-3 rounded-none font-sans text-xs font-bold uppercase tracking-wider transition-all duration-300"
           >
             <AiFillPrinter size="1.2rem" />
             Download PDF
@@ -87,7 +87,7 @@ export default function Resume() {
         <div className="flex flex-wrap gap-8 pt-8 mt-4">
           <a
             href="mailto:bhanusinghwebdev@gmail.com"
-            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-white transition-colors uppercase tracking-wider"
+            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-ink transition-colors uppercase tracking-wider"
           >
             <AiOutlineMail size="1.1rem" />
             bhanusinghwebdev@gmail.com
@@ -96,7 +96,7 @@ export default function Resume() {
             href="https://github.com/biasedzeus"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-white transition-colors uppercase tracking-wider"
+            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-ink transition-colors uppercase tracking-wider"
           >
             <GoLogoGithub size="1.1rem" />
             GitHub
@@ -105,7 +105,7 @@ export default function Resume() {
             href="https://www.linkedin.com/in/bhanu-singh107/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-white transition-colors uppercase tracking-wider"
+            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-ink transition-colors uppercase tracking-wider"
           >
             <SiLinkedin size="1.0rem" />
             LinkedIn
@@ -114,7 +114,7 @@ export default function Resume() {
             href="https://angel.co/u/bhanu-pratap-singh-chauhan-2"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-white transition-colors uppercase tracking-wider"
+            className="flex items-center gap-2 font-sans text-xs font-semibold text-on-surface-variant hover:text-ink transition-colors uppercase tracking-wider"
           >
             <SiAngellist size="1.0rem" />
             AngelList
@@ -129,10 +129,10 @@ export default function Resume() {
         <section className="space-y-6">
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-[13px] text-outline font-medium">01</span>
-            <h2 className="font-serif text-2xl text-white uppercase font-extrabold tracking-tight">Objective</h2>
+            <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Summary</h2>
           </div>
           <p className="font-sans text-[15px] text-on-surface-variant leading-relaxed font-normal max-w-2xl">
-            To collaborate with elite engineering and creative teams, building robust web applications that merge high performance with exceptional design standards.
+            Senior frontend engineer with 5+ years of experience building React and Next.js products, including rich-text editors, workflow builders and AI tools.
           </p>
         </section>
 
@@ -140,7 +140,7 @@ export default function Resume() {
         <section className="space-y-6">
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-[13px] text-outline font-medium">02</span>
-            <h2 className="font-serif text-2xl text-white uppercase font-extrabold tracking-tight">Inventory</h2>
+            <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Skills</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
             {SKILLS_CATEGORIES.map((cat) => (
@@ -164,7 +164,7 @@ export default function Resume() {
         <section className="space-y-6">
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-[13px] text-outline font-medium">03</span>
-            <h2 className="font-serif text-2xl text-white uppercase font-extrabold tracking-tight">Experience</h2>
+            <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Experience</h2>
           </div>
           
           <div className="space-y-12">
@@ -172,11 +172,11 @@ export default function Resume() {
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-2">
                 <div className="space-y-1">
-                  <h3 className="font-serif text-xl text-white font-extrabold uppercase">
+                  <h3 className="font-serif text-xl text-ink font-extrabold uppercase">
                     Senior Software Engineer
                   </h3>
                   <p className="font-sans text-[13px] text-outline font-semibold">
-                    Radiansys Inc (Vfx AI) — Gurgaon, Haryana
+                    Radiansys Inc (VFX AI), Gurgaon, Haryana
                   </p>
                 </div>
                 <span className="font-sans text-[13px] font-semibold text-outline uppercase tracking-wider">
@@ -188,9 +188,9 @@ export default function Resume() {
                 <li>Partnered closely with backend, design, and PM teams to deliver features efficiently and improve development workflows across the engineering team.</li>
                 <li>Strengthened reliability across projects through reusable components, predictable patterns, and consistent testing practice.</li>
                 <li>Led a team of 6 engineers to architect and develop the frontend platform for a new AI-driven enterprise product, overseeing the end-to-end technical strategy and delivery.</li>
-                <li>Engineered a robust frontend workflow system featuring a dynamic form renderer, optimizing on-the-fly data processing and complex state management.</li>
-                <li>Owned a critical shared package serving 2,000+ live clients, spearheading performance optimizations, standardizing cross-team consistency, and elevating overall Developer Experience (DX).</li>
-                <li>Developed complex core rich-text editor components from the ground up, leveraging ProseMirror and Tiptap to enhance internal UI libraries.</li>
+                <li>Built a frontend workflow system with a dynamic form renderer, handling on-the-fly data processing and complex state management.</li>
+                <li>Owned a shared package serving 2,000+ live clients. Led performance work, standardised patterns across teams and improved developer experience.</li>
+                <li>Built core rich-text editor components from scratch with ProseMirror and Tiptap for internal UI libraries.</li>
               </ul>
             </div>
 
@@ -198,7 +198,7 @@ export default function Resume() {
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-2">
                 <div className="space-y-1">
-                  <h3 className="font-serif text-xl text-white font-extrabold uppercase">
+                  <h3 className="font-serif text-xl text-ink font-extrabold uppercase">
                     Software Engineer
                   </h3>
                   <p className="font-sans text-[13px] text-outline font-semibold">
@@ -210,7 +210,7 @@ export default function Resume() {
                 </span>
               </div>
               <ul className="space-y-2 list-disc list-outside pl-4 text-on-surface-variant font-sans text-[15px] leading-relaxed">
-                <li>Delivered impactful features as a key member of the core product team, ensuring seamless functionality for end users.</li>
+                <li>Shipped features as part of the core product team.</li>
                 <li>Addressed technical debt to maintain scalability and performance.</li>
                 <li>Improved legacy code quality with custom hooks and reusable components.</li>
                 <li>Mentored junior team members, promoting collaboration and best practices.</li>
@@ -223,7 +223,7 @@ export default function Resume() {
         <section className="space-y-6">
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-[13px] text-outline font-medium">04</span>
-            <h2 className="font-serif text-2xl text-white uppercase font-extrabold tracking-tight">Projects</h2>
+            <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Projects</h2>
           </div>
           
           <div className="space-y-12">
@@ -231,7 +231,7 @@ export default function Resume() {
               <div key={project.title + idx} className="border-t border-border-muted/20 pt-6 space-y-4 relative group">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-2">
                   <div className="space-y-1">
-                    <h3 className="font-serif text-xl text-white font-extrabold uppercase">
+                    <h3 className="font-serif text-xl text-ink font-extrabold uppercase">
                       {project.title}
                     </h3>
                     <p className="font-sans text-[13px] text-outline font-medium">
@@ -261,7 +261,7 @@ export default function Resume() {
         <section className="space-y-6">
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-[13px] text-outline font-medium">05</span>
-            <h2 className="font-serif text-2xl text-white uppercase font-extrabold tracking-tight">Education</h2>
+            <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Education</h2>
           </div>
           <Education />
         </section>

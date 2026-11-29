@@ -38,11 +38,11 @@ export default function Education() {
           className="border-t border-border-muted/20 py-6 flex flex-col md:flex-row justify-between items-start md:items-baseline gap-4"
         >
           <div>
-            <h3 className="font-serif text-lg md:text-xl text-white font-extrabold uppercase tracking-tight">
+            <h3 className="font-serif text-lg md:text-xl text-ink font-extrabold uppercase tracking-tight">
               {edu.institution}
             </h3>
             <p className="font-sans text-[13px] text-on-surface-variant mt-1 font-normal leading-relaxed">
-              {edu.degree} <span className="text-on-surface-muted/60">—</span> <span className="text-on-surface-muted">{edu.university}</span>
+              {edu.degree} <span className="text-on-surface-muted/60">,</span> <span className="text-on-surface-muted">{edu.university}</span>
             </p>
           </div>
           <div className="flex gap-4 shrink-0 font-sans text-[12px] font-semibold text-outline uppercase tracking-wider">

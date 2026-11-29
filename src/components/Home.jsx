@@ -1,31 +1,30 @@
-import React, { lazy, Suspense } from "react";
-import HeroSection from "./HeroSection";
-import LoadingSkeleton from "./LoadingSkeleton";
-
-const Marquee = lazy(() => import("./InfinteLogos"));
-const Projects = lazy(() => import("./Projects"));
-const AboutMe = lazy(() => import("./AboutMe"));
-const WhatIDo = lazy(() => import("./WhatIDo"));
-const ContactMe = lazy(() => import("./ContactMe"));
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useSmoothScroll } from "../lib/smoothScroll";
+import Hero from "./home/Hero";
+import Work from "./home/Work";
+import Engineering from "./home/Engineering";
+import About from "./home/About";
+import Contact from "./home/Contact";
 
 export default function Home() {
-  return (
-    <>
-      {/* Hero: text overlay */}
-      <header className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Gradient overlay for text readability */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-b from-background/40 via-background/20 to-background pointer-events-none" />
-        <HeroSection />
-      </header>
+  const { hash } = useLocation();
+  const { scrollTo } = useSmoothScroll();
 
-      {/* Sections */}
-      <Suspense fallback={<LoadingSkeleton />}>
-        <Projects />
-        <Marquee />
-        <AboutMe />
-        <WhatIDo />
-        <ContactMe />
-      </Suspense>
-    </>
+  // Arriving from another route via "/#section": scroll once the page has painted.
+  useEffect(() => {
+    if (!hash) return undefined;
+    const id = requestAnimationFrame(() => scrollTo(hash, { immediate: true }));
+    return () => cancelAnimationFrame(id);
+  }, [hash, scrollTo]);
+
+  return (
+    <main>
+      <Hero />
+      <Work />
+      <Engineering />
+      <About />
+      <Contact />
+    </main>
   );
 }

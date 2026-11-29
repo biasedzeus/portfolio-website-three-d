@@ -7,12 +7,23 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Theme tokens (light by default, see src/index.css)
+        "paper": "rgb(var(--paper) / <alpha-value>)",
+        "paper-2": "rgb(var(--paper-2) / <alpha-value>)",
+        "ink": "rgb(var(--ink) / <alpha-value>)",
+        "ink-2": "rgb(var(--ink-2) / <alpha-value>)",
+        "mute": "rgb(var(--mute) / <alpha-value>)",
+        "line": "rgb(var(--ink) / 0.12)",
+        "band": "rgb(var(--band) / <alpha-value>)",
+        "band-ink": "rgb(var(--band-ink) / <alpha-value>)",
+        "band-mute": "rgb(var(--band-mute) / <alpha-value>)",
+        "band-line": "rgb(var(--band-ink) / 0.12)",
         "outline-variant": "#2c2c2e",
-        "outline": "#8e8e93",
+        "outline": "rgb(var(--mute) / <alpha-value>)",
         "surface-container-highest": "#1c1b22",
         "surface-dim": "#050507",
         "primary-fixed": "#ffffff",
-        "on-surface-variant": "#c5c5c7",
+        "on-surface-variant": "rgb(var(--ink-2) / <alpha-value>)",
         "secondary-container": "#232228",
         "on-primary-fixed": "#000000",
         "on-primary-fixed-variant": "#2c2c2e",
@@ -22,13 +33,13 @@ export default {
         "on-tertiary-fixed": "#121214",
         "secondary": "#a8a5b0",
         "inverse-on-surface": "#1e1e22",
-        "on-surface-muted": "#8e8e93",
+        "on-surface-muted": "rgb(var(--mute) / <alpha-value>)",
         "on-primary": "#000000",
         "secondary-fixed": "#e4e1e8",
         "on-secondary": "#1e1e22",
         "surface-container-high": "#16151c",
         "on-secondary-fixed-variant": "#2b2a30",
-        "border-muted": "rgba(255, 255, 255, 0.08)",
+        "border-muted": "rgb(var(--ink) / 0.12)",
         "glow-violet": "rgba(255, 255, 255, 0.03)",
         "inverse-primary": "#ffffff",
         "secondary-fixed-dim": "#c8c5cc",
@@ -66,6 +77,9 @@ export default {
         "2xl": "0.75rem",
         "3xl": "1rem",
       },
+      transitionTimingFunction: {
+        "out-soft": "cubic-bezier(.22,.61,.12,1)",
+      },
       spacing: {
         "base": "8px",
         "section-gap-mobile": "80px",
@@ -75,20 +89,13 @@ export default {
         "container-max": "1200px"
       },
       fontFamily: {
-        "headline-lg": ["Space Mono", "monospace"],
-        "body-lg": ["Space Grotesk", "sans-serif"],
-        "body-md": ["Space Grotesk", "sans-serif"],
-        "headline-lg-mobile": ["Space Mono", "monospace"],
-        "label-md": ["Space Grotesk", "sans-serif"],
-        "caption": ["Space Grotesk", "sans-serif"],
-        "headline-sm": ["Space Mono", "monospace"],
-        "display-lg": ["Space Mono", "monospace"],
-        "headline-md": ["Space Mono", "monospace"],
-        "serif": ["Space Mono", "monospace"],
-        "grotesque": ["Space Grotesk", "sans-serif"],
-        "sans": ["Space Grotesk", "sans-serif"],
-        "body": ["Space Grotesk", "sans-serif"],
-        "mono": ["Space Mono", "monospace"]
+        // Display: Archivo (variable width + weight). Body: Geist. Labels: Geist Mono.
+        "display": ["Archivo", "system-ui", "sans-serif"],
+        "sans": ["Geist", "system-ui", "sans-serif"],
+        "mono": ["Geist Mono", "ui-monospace", "monospace"],
+        // Legacy keys still used by the resume page
+        "serif": ["Archivo", "system-ui", "sans-serif"],
+        "body": ["Geist", "system-ui", "sans-serif"],
       },
       fontSize: {
         "headline-lg": ["56px", { "lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "800" }],
