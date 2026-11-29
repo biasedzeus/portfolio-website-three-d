@@ -2,109 +2,195 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme tokens as RGB channels so Tailwind alpha modifiers work (e.g. bg-ink/10).
+   Light is always the default; dark is opt-in per visit via [data-theme="dark"]. */
 @layer base {
+  :root {
+    --paper: 243 241 236;
+    --paper-2: 234 231 224;
+    --ink: 21 20 19;
+    --ink-2: 74 72 68;
+    --mute: 134 131 123;
+    --band: 21 20 19;
+    --band-ink: 243 241 236;
+    --band-mute: 142 139 131;
+    --accent: 226 98 42;
+    --gutter: clamp(20px, 3.6vw, 56px);
+    --content-max: 1520px;
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --paper: 18 18 17;
+    --paper-2: 25 25 24;
+    --ink: 237 234 227;
+    --ink-2: 182 178 170;
+    --mute: 127 124 117;
+    --band: 28 28 26;
+    --accent: 240 128 76;
+    color-scheme: dark;
+  }
+
   body {
-    background-color: #050507;
-    color: #e4e1e8;
+    @apply bg-paper text-ink font-sans antialiased;
     overflow-x: hidden;
+    transition: background-color 0.6s cubic-bezier(.22,.61,.12,1), color 0.6s cubic-bezier(.22,.61,.12,1);
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  :focus-visible {
+    outline: 1px solid rgb(var(--ink));
+    outline-offset: 3px;
   }
 }
 
-.glass-panel {
-  backdrop-filter: blur(12px);
-  background: rgba(31, 31, 36, 0.4);
-  border: 1px solid rgba(144, 143, 161, 0.2);
-}
+@layer components {
+  /* Full-bleed sections, centred content: the padding grows on wide screens
+     so content never exceeds --content-max while backgrounds still span edge to edge. */
+  .wrap {
+    padding-inline: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  }
 
-.kinetic-text {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
-  color: transparent;
-  background: linear-gradient(to bottom, #c1c1ff, #5d5cff);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
+  .label {
+    @apply font-mono text-[11.5px] uppercase tracking-[0.04em] text-mute;
+  }
 
-.horizontal-scroll-container {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
+  /* Archivo display styles */
+  .type-cond {
+    font-family: "Archivo", system-ui, sans-serif;
+    font-weight: 800;
+    font-variation-settings: "wdth" 66;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    line-height: 0.86;
+  }
+  .type-display {
+    font-family: "Archivo", system-ui, sans-serif;
+    font-weight: 400;
+    font-variation-settings: "wdth" 100;
+    letter-spacing: -0.03em;
+  }
+  .type-em {
+    font-style: italic;
+    font-weight: 300;
+    font-variation-settings: "wdth" 100;
+    text-transform: none;
+    letter-spacing: -0.035em;
+  }
 
-.horizontal-scroll-container::-webkit-scrollbar {
-  display: none;
-}
-
-.scroll-item {
-  scroll-snap-align: center;
-  flex: 0 0 80vw;
-}
-
-@media (min-width: 768px) {
-  .scroll-item {
-    flex: 0 0 45vw;
+  /* Animated underline for text links */
+  .link-line {
+    position: relative;
+  }
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s cubic-bezier(.22,.61,.12,1);
+  }
+  .link-line:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
 }
 
-@media (min-width: 1024px) {
-  .scroll-item {
-    flex: 0 0 30vw;
+/* Scroll thread (see ScrollThread.jsx) */
+.scroll-thread {
+  /* Keep thread repaints from invalidating the rest of the page. */
+  contain: layout paint;
+}
+.scroll-thread path {
+  fill: none;
+  stroke: rgb(var(--accent));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scroll-thread .thread-track {
+  stroke-width: 1;
+  opacity: 0.14;
+}
+.scroll-thread .thread-line {
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+@media (max-width: 767px) {
+  /* Narrow screens: the wave crosses more text, so keep it quieter. */
+  .scroll-thread .thread-line {
+    stroke-width: 1;
+    opacity: 0.45;
   }
 }
-
-.custom-cursor {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #c1c1ff;
-  border-radius: 50%;
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  transition: transform 0.1s ease-out;
+.thread-node {
+  fill: rgb(var(--paper));
+  stroke: rgb(var(--accent) / 0.5);
+  stroke-width: 1;
+  transition: fill 0.5s cubic-bezier(.22,.61,.12,1), stroke 0.5s cubic-bezier(.22,.61,.12,1);
+}
+.thread-node.is-on {
+  fill: rgb(var(--accent));
+  stroke: rgb(var(--accent));
+}
+.thread-head {
+  transition: opacity 0.4s;
+}
+.thread-head circle {
+  fill: rgb(var(--accent));
+}
+.thread-head circle:first-child {
+  opacity: 0.14;
 }
 
-.grain {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 999;
-  opacity: 0.03;
-  background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuC68OIbPhWSouT_XSCqotg2L4lD4ebI6UM2cnTITO2S3vacfpuM8i4Wn8ArTYvgMt4eEcWy4HYAaN3Bj95aHTv6Yg0cExXcnvtNa3OQ5Hxsbpetrw3txfSD2D4qC_aM0niwFyJGYTWidUlBhTJJon0Zmexvzw8RtWKrio_IvEe6BwMTDCYO72YXfUoWfvw6VbQnUr_ull6MafLT1GrKpczt4eL7SjpR6Fzh3zDv1t4kcxRXXNxxCVMCXjhRYvi2u9eg19iy5qqKBBpW);
+/* Labels the thread has passed take the accent colour */
+.label[data-thread] {
+  transition: color 0.5s cubic-bezier(.22,.61,.12,1);
+}
+.label.is-reached {
+  color: rgb(var(--accent));
 }
 
-.marquee {
-  white-space: nowrap;
-  overflow: visible;
+/* Scroll reveal (toggled by <Reveal />) */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.1s cubic-bezier(.22,.61,.12,1), transform 1.1s cubic-bezier(.22,.61,.12,1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero name letters */
+.name-ch {
   display: inline-block;
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  animation: marquee 45s linear infinite;
+  transform: translateY(40%);
+  opacity: 0;
+  transition: transform 1.4s cubic-bezier(.22,.61,.12,1), opacity 1s cubic-bezier(.22,.61,.12,1), font-weight 0.45s cubic-bezier(.22,.61,.12,1);
 }
-
-@keyframes marquee {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
-
-.hero-image-overlay {
-  background: linear-gradient(to bottom, rgba(19, 19, 24, 0.4) 0%, rgba(19, 19, 24, 1) 100%);
+.is-ready .name-ch {
+  transform: none;
+  opacity: 1;
 }
 
 canvas {
-  width: 100%;
-  height: 100%;
   display: block;
 }
 
-/* Hide scrollbar for standard elements if needed */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .reveal, .name-ch {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

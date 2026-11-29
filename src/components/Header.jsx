@@ -1,137 +1,142 @@
-import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { NAV_LINKS } from "../data/profile";
+import useTheme from "../hooks/useTheme";
+import useHashNavigation from "../hooks/useHashNavigation";
+
+/** Tracks whether the nav should be solid (scrolled) and hidden (scrolling down). */
+function useNavScrollState() {
+  const [state, setState] = useState({ solid: false, hidden: false });
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const goingDown = y > lastY + 2;
+      const goingUp = y < lastY - 2;
+      setState((prev) => {
+        const next = {
+          solid: y > 40,
+          hidden: goingDown && y > 400 ? true : goingUp ? false : prev.hidden,
+        };
+        return next.solid === prev.solid && next.hidden === prev.hidden ? prev : next;
+      });
+      lastY = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return state;
+}
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const isDark = theme === "dark";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      className="grid h-[34px] w-[34px] place-items-center rounded-full border border-line text-ink transition-colors hover:border-ink"
+    >
+      <i
+        aria-hidden="true"
+        className="h-3 w-3 rounded-full border border-current transition-transform duration-700 ease-out-soft"
+        style={{
+          background: "linear-gradient(90deg, currentColor 50%, transparent 50%)",
+          transform: isDark ? "rotate(180deg)" : "none",
+        }}
+      />
+    </button>
+  );
+}
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { solid, hidden } = useNavScrollState();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const goTo = useHashNavigation();
 
-  const scrollToTop = () => {
-    if (location.pathname !== "/") {
-      navigate("/");
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const navLinks = [
-    { name: "Home", href: "#top", action: scrollToTop },
-    { name: "Work", href: "/#work" },
-    { name: "About", href: "/#about" },
-    { name: "Lab", href: "/#experiment" },
-    { name: "Contact", href: "/#contact" },
-  ];
+  const linkClass = "link-line text-ink-2 transition-colors hover:text-ink";
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1.0, ease: [0.76, 0, 0.24, 1] }}
-        className="fixed top-0 left-0 w-full bg-gradient-to-b from-black/80 via-black/45 to-transparent flex justify-between items-center px-8 md:px-12 py-8 z-50 transition-all duration-300"
+      <nav
+        className={`wrap fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b py-5 text-sm transition-[transform,background-color,border-color] duration-500 ease-out-soft ${
+          solid ? "border-line bg-paper/95" : "border-transparent"
+        } ${hidden && !menuOpen ? "-translate-y-full" : ""}`}
       >
-        <button onClick={scrollToTop} className="font-serif text-[15px] tracking-widest font-extrabold text-white uppercase cursor-pointer bg-transparent border-none">
-          BHANU SINGH
-        </button>
-        
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            link.action ? (
-              <button
-                key={link.name}
-                onClick={link.action}
-                className="font-sans text-[12px] font-semibold uppercase tracking-wider text-on-surface-variant hover:text-white transition-colors duration-300 bg-transparent border-none cursor-pointer"
-              >
-                {link.name}
-              </button>
-            ) : (
-              <a
-                key={link.name}
-                href={link.href}
-                className="font-sans text-[12px] font-semibold uppercase tracking-wider text-on-surface-variant hover:text-white transition-colors duration-300"
-              >
+        <a href="/" onClick={goTo("#top")} className="type-cond text-[18px] leading-none [font-variation-settings:'wdth'_75]">
+          Bhanu Singh
+        </a>
+
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 gap-9 md:flex">
+          {NAV_LINKS.map((link) => (
+            <li key={link.hash}>
+              <a href={`/${link.hash}`} onClick={goTo(link.hash)} className={linkClass}>
                 {link.name}
               </a>
-            )
+            </li>
           ))}
-          <Link to="/resume" className="font-sans text-[12px] font-semibold uppercase tracking-wider text-on-surface-variant hover:text-white transition-colors duration-300">
-            Resume
-          </Link>
-        </div>
+          <li>
+            <Link to="/resume" className={linkClass}>
+              Resume
+            </Link>
+          </li>
+        </ul>
 
-        <div className="flex items-center gap-4">
-          <a
-            href="mailto:bhanusinghwebdev@gmail.com"
-            className="bg-white text-black px-5 py-2 rounded-none font-sans text-xs font-bold uppercase tracking-wider hover:bg-white/85 transition-all duration-300 flex items-center justify-center"
-          >
-            Connect
-          </a>
-          
-          {/* Mobile Menu Button */}
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
           <button
-            onClick={() => setIsOpen(true)}
-            className="md:hidden text-white hover:text-outline transition-colors"
+            type="button"
+            className="text-ink-2 md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((o) => !o)}
           >
-            <span className="material-symbols-outlined text-3xl">menu_open</span>
+            {menuOpen ? "Close" : "Menu"}
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
-      {/* Mobile Drawer Menu */}
       <AnimatePresence>
-        {isOpen && (
+        {menuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#000000]/98 backdrop-blur-3xl z-[60] flex flex-col items-center justify-center gap-8"
+            transition={{ duration: 0.3 }}
+            className="wrap fixed inset-0 z-40 flex flex-col justify-end bg-paper pb-12"
           >
-            <button
-              onClick={() => setIsOpen(false)}
-              className="absolute top-8 right-8 text-on-surface hover:text-white transition-colors"
-            >
-              <span className="material-symbols-outlined text-5xl">close</span>
-            </button>
-            {navLinks.map((link) => (
-              link.action ? (
-                <motion.button
-                  initial={{ y: 20, opacity: 0 }}
+            <ul className="space-y-2">
+              {NAV_LINKS.map((link, i) => (
+                <motion.li
+                  key={link.hash}
+                  initial={{ y: 16, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  key={link.name}
-                  onClick={() => { link.action(); setIsOpen(false); }}
-                  className="font-serif text-3xl font-extrabold tracking-tight text-white hover:text-outline transition-all duration-300 uppercase bg-transparent border-none cursor-pointer"
+                  transition={{ delay: 0.05 * i, duration: 0.4 }}
                 >
-                  {link.name}
-                </motion.button>
-              ) : (
-                <motion.a
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="font-serif text-3xl font-extrabold tracking-tight text-white hover:text-outline transition-all duration-300 uppercase"
-                >
-                  {link.name}
-                </motion.a>
-              )
-            ))}
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-            >
-              <Link
-                to="/resume"
-                onClick={() => setIsOpen(false)}
-                className="font-serif text-3xl font-extrabold tracking-tight text-white hover:text-outline transition-all duration-300 uppercase"
-              >
-                Resume
-              </Link>
-            </motion.div>
+                  <a
+                    href={`/${link.hash}`}
+                    onClick={(e) => {
+                      setMenuOpen(false);
+                      goTo(link.hash)(e);
+                    }}
+                    className="type-cond text-6xl"
+                  >
+                    {link.name}
+                  </a>
+                </motion.li>
+              ))}
+              <li>
+                <Link to="/resume" onClick={() => setMenuOpen(false)} className="type-cond text-6xl">
+                  Resume
+                </Link>
+              </li>
+            </ul>
           </motion.div>
         )}
       </AnimatePresence>
