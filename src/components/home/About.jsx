@@ -29,6 +29,7 @@ function ScrollQuote() {
   return (
     <p
       ref={ref}
+      data-thread
       className="max-w-[24ch] text-[clamp(32px,4.4vw,72px)] type-display leading-[1.02] md:max-w-none lg:w-11/12"
     >
       {WORDS.map(({ word, em }, i) =>
@@ -97,7 +98,7 @@ export default function About() {
             <b className="type-cond block text-[clamp(72px,10vw,180px)] leading-[0.8] [font-variation-settings:'wdth'_62]">
               {stat.value}
             </b>
-            <span className="label mt-3 block">{stat.label}</span>
+            <span data-thread className="label mt-3 block">{stat.label}</span>
           </div>
         ))}
       </Reveal>

@@ -18,6 +18,7 @@ export default {
         "band-ink": "rgb(var(--band-ink) / <alpha-value>)",
         "band-mute": "rgb(var(--band-mute) / <alpha-value>)",
         "band-line": "rgb(var(--band-ink) / 0.12)",
+        "accent": "rgb(var(--accent) / <alpha-value>)",
         "outline-variant": "#2c2c2e",
         "outline": "rgb(var(--mute) / <alpha-value>)",
         "surface-container-highest": "#1c1b22",

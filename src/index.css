@@ -14,6 +14,7 @@
     --band: 21 20 19;
     --band-ink: 243 241 236;
     --band-mute: 142 139 131;
+    --accent: 226 98 42;
     --gutter: clamp(20px, 3.6vw, 56px);
     --content-max: 1520px;
     color-scheme: light;
@@ -26,6 +27,7 @@
     --ink-2: 182 178 170;
     --mute: 127 124 117;
     --band: 28 28 26;
+    --accent: 240 128 76;
     color-scheme: dark;
   }
 
@@ -99,6 +101,60 @@
     transform: scaleX(1);
     transform-origin: left;
   }
+}
+
+/* Scroll thread (see ScrollThread.jsx) */
+.scroll-thread {
+  /* Keep thread repaints from invalidating the rest of the page. */
+  contain: layout paint;
+}
+.scroll-thread path {
+  fill: none;
+  stroke: rgb(var(--accent));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scroll-thread .thread-track {
+  stroke-width: 1;
+  opacity: 0.14;
+}
+.scroll-thread .thread-line {
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+@media (max-width: 767px) {
+  /* Narrow screens: the wave crosses more text, so keep it quieter. */
+  .scroll-thread .thread-line {
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+}
+.thread-node {
+  fill: rgb(var(--paper));
+  stroke: rgb(var(--accent) / 0.5);
+  stroke-width: 1;
+  transition: fill 0.5s cubic-bezier(.22,.61,.12,1), stroke 0.5s cubic-bezier(.22,.61,.12,1);
+}
+.thread-node.is-on {
+  fill: rgb(var(--accent));
+  stroke: rgb(var(--accent));
+}
+.thread-head {
+  transition: opacity 0.4s;
+}
+.thread-head circle {
+  fill: rgb(var(--accent));
+}
+.thread-head circle:first-child {
+  opacity: 0.14;
+}
+
+/* Labels the thread has passed take the accent colour */
+.label[data-thread] {
+  transition: color 0.5s cubic-bezier(.22,.61,.12,1);
+}
+.label.is-reached {
+  color: rgb(var(--accent));
 }
 
 /* Scroll reveal (toggled by <Reveal />) */

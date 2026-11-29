@@ -17,7 +17,7 @@ export default function Engineering() {
             className="flex flex-col gap-3.5 border-b border-line py-[clamp(28px,3vw,44px)] md:pr-[clamp(20px,3vw,48px)] md:even:border-l md:even:pl-[clamp(20px,3vw,48px)] md:even:pr-0"
           >
             <div className="flex items-baseline justify-between">
-              <span className="label tabular-nums">{pad(i + 1)}</span>
+              <span data-thread className="label tabular-nums">{pad(i + 1)}</span>
               {item.stat && (
                 <span className="text-sm">
                   <b className="type-cond mr-1.5 text-[28px]">{item.stat.value}</b>

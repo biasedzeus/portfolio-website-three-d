@@ -65,7 +65,7 @@ export default function Header() {
     <>
       <nav
         className={`wrap fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b py-5 text-sm transition-[transform,background-color,border-color] duration-500 ease-out-soft ${
-          solid ? "border-line bg-paper/85 backdrop-blur-md" : "border-transparent"
+          solid ? "border-line bg-paper/95" : "border-transparent"
         } ${hidden && !menuOpen ? "-translate-y-full" : ""}`}
       >
         <a href="/" onClick={goTo("#top")} className="type-cond text-[18px] leading-none [font-variation-settings:'wdth'_75]">

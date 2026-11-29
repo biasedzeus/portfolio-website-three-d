@@ -27,7 +27,7 @@ function ProjectRow({ project, index, onOpen, onHover }) {
       onMouseLeave={() => onHover(null)}
       className="group grid cursor-pointer grid-cols-[36px_minmax(0,1fr)_44px] items-start gap-x-[clamp(16px,2.4vw,40px)] gap-y-5 border-t border-line py-[clamp(32px,3.6vw,52px)] last:border-b md:grid-cols-[64px_minmax(0,1.1fr)_minmax(0,1fr)_48px]"
     >
-      <span className="label pt-3 tabular-nums">{pad(index + 1)}</span>
+      <span data-thread className="label pt-3 tabular-nums">{pad(index + 1)}</span>
 
       <div>
         <h3 className="type-cond text-[clamp(34px,5.2vw,84px)] transition-[color,font-variation-settings] duration-700 ease-out-soft group-hover:[font-variation-settings:'wdth'_80] [.work-list:hover_article:not(:hover)_&]:text-mute">
@@ -85,7 +85,7 @@ export default function Work() {
         ))}
       </div>
 
-      <HoverPreview projects={portfolioProjects} activeId={openIndex === null ? hoveredId : null} onActiveChange={setHoveredId} />
+      <HoverPreview activeId={openIndex === null ? hoveredId : null} onActiveChange={setHoveredId} />
 
       <AnimatePresence>
         {openIndex !== null && (

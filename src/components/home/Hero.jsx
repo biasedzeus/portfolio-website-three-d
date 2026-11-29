@@ -53,29 +53,59 @@ function useWeightFollowsPointer(ref, enabled) {
     // Let the intro stagger finish before weight changes take over.
     const settle = setTimeout(() => letters.forEach((l) => (l.style.transitionDelay = "0ms")), 1400);
 
+    // Letter centres are measured once (and on resize), never inside the pointer
+    // loop: reading layout after writing weights would force a reflow per letter.
+    let centres = [];
+    let box = null;
+    let scrollAtMeasure = 0;
+    const measure = () => {
+      const prev = letters.map((l) => l.style.fontWeight);
+      letters.forEach((l) => (l.style.fontWeight = ""));
+      box = el.getBoundingClientRect();
+      centres = letters.map((l) => {
+        const r = l.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      letters.forEach((l, i) => (l.style.fontWeight = prev[i]));
+      scrollAtMeasure = window.scrollY;
+    };
+    measure();
+
     let frame = 0;
-    const onMove = (e) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const box = el.getBoundingClientRect();
-        const near = e.clientY > box.top - 260 && e.clientY < box.bottom + 120;
-        letters.forEach((l) => {
-          if (!near) {
-            l.style.fontWeight = "";
-            return;
-          }
-          const r = l.getBoundingClientRect();
-          const distance = Math.abs(e.clientX - (r.left + r.width / 2)) / box.width;
-          l.style.fontWeight = String(Math.round(200 + Math.min(1, distance * 3.2) * 700));
-        });
+    let pointer = null;
+    let wasNear = false;
+    const weights = letters.map(() => "");
+
+    const apply = () => {
+      frame = 0;
+      const top = box.top - (window.scrollY - scrollAtMeasure);
+      const near = pointer.y > top - 260 && pointer.y < top + box.height + 120;
+      if (!near && !wasNear) return;
+      wasNear = near;
+      letters.forEach((l, i) => {
+        // Quantised to steps of 50 so tiny pointer moves don't restyle the text.
+        const distance = Math.min(1, (Math.abs(pointer.x - centres[i]) / box.width) * 3.2);
+        const next = near ? String(Math.round((200 + distance * 700) / 50) * 50) : "";
+        if (next !== weights[i]) {
+          weights[i] = next;
+          l.style.fontWeight = next;
+        }
       });
     };
 
+    const onMove = (e) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onResize = () => measure();
+
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("resize", onResize);
     return () => {
       clearTimeout(settle);
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", onResize);
     };
   }, [ref, enabled]);
 }
@@ -109,6 +139,7 @@ export default function Hero() {
       </div>
 
       <div
+        data-thread-start
         className={`my-[clamp(28px,5vh,56px)] h-px origin-left bg-line transition-transform delay-300 duration-[1600ms] ease-out-soft ${
           ready ? "scale-x-100" : "scale-x-0"
         }`}

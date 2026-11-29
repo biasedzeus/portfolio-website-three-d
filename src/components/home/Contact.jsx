@@ -27,7 +27,7 @@ export default function Contact() {
   const { copied, copy } = useCopyEmail();
 
   return (
-    <section id="contact" className="bg-band text-band-ink">
+    <section id="contact" data-thread-end className="bg-band text-band-ink">
       <div className="wrap pt-[clamp(100px,13vw,200px)]">
         <Reveal as="p" className="label !text-band-mute">
           Open to senior and staff frontend roles
