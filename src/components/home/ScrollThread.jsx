@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { useSmoothScroll } from "../../lib/smoothScroll";
 
 const HEAD_AT = 0.62; // the drawn tip follows this fraction of the viewport height
 const NODE_GAP = 18; // px between a node and the text it marks
@@ -84,6 +85,7 @@ export default function ScrollThread({ containerRef }) {
   const headRef = useRef(null);
   const nodeRefs = useRef([]);
   const segmentRefs = useRef([]);
+  const { onScroll } = useSmoothScroll();
 
   const measure = useCallback(() => {
     const container = containerRef.current;
@@ -147,20 +149,26 @@ export default function ScrollThread({ containerRef }) {
     const extraState = extras.map(() => false);
 
     const lastSegment = keys.length - 2;
-    let frame = 0;
     let lastTip = NaN;
     let lastActive = -2;
     let lastReached = -1;
 
     // Each segment is its own small path, so a scroll frame repaints only the
     // segment being drawn instead of one page-tall path.
+    // Fully drawn / hidden segments use visibility, not a dash offset of 0 or 1:
+    // at those boundaries rounding can leak a round-cap dot that flickers.
     const setSegment = (k, visible) => {
       const el = segmentRefs.current[k];
-      if (el) el.style.strokeDashoffset = String(1 - visible);
+      if (!el) return;
+      if (visible <= 0) {
+        el.style.visibility = "hidden";
+      } else {
+        el.style.visibility = "visible";
+        el.style.strokeDashoffset = visible >= 1 ? "0" : (1 - visible).toFixed(4);
+      }
     };
 
     const update = () => {
-      frame = 0;
       const tip = Math.round(window.scrollY + window.innerHeight * HEAD_AT - pageTop);
       if (tip === lastTip) return;
       lastTip = tip;
@@ -211,17 +219,10 @@ export default function ScrollThread({ containerRef }) {
         }
       });
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [geo, reduce]);
+    const off = onScroll(update);
+    return off;
+  }, [geo, reduce, onScroll]);
 
   if (!geo) return null;
 
@@ -241,7 +242,7 @@ export default function ScrollThread({ containerRef }) {
           d={d}
           pathLength="1"
           className="thread-line"
-          style={{ strokeDasharray: "1 1", strokeDashoffset: reduce ? 0 : 1 }}
+          style={{ strokeDasharray: "1 2", strokeDashoffset: 0, visibility: reduce ? "visible" : "hidden" }}
         />
       ))}
 

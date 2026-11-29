@@ -12,12 +12,21 @@ const prefersReducedMotion = () =>
  */
 export function SmoothScrollProvider({ children }) {
   const lenisRef = useRef(null);
+  const listeners = useRef(new Set());
 
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
+    const emit = () => listeners.current.forEach((fn) => fn());
+
+    if (prefersReducedMotion()) {
+      window.addEventListener("scroll", emit, { passive: true });
+      return () => window.removeEventListener("scroll", emit);
+    }
 
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenisRef.current = lenis;
+    // Fires inside lenis.raf, i.e. in the same frame the page moves, so
+    // scroll-linked visuals never trail the content by a frame.
+    const offScroll = lenis.on("scroll", emit);
 
     let frame = requestAnimationFrame(function loop(time) {
       lenis.raf(time);
@@ -26,6 +35,7 @@ export function SmoothScrollProvider({ children }) {
 
     return () => {
       cancelAnimationFrame(frame);
+      offScroll?.();
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -50,7 +60,13 @@ export function SmoothScrollProvider({ children }) {
     document.documentElement.style.overflow = locked ? "hidden" : "";
   }, []);
 
-  const value = useMemo(() => ({ scrollTo, lock }), [scrollTo, lock]);
+  /** Subscribe to scroll updates synced with the smooth-scroll frame. Returns an unsubscribe. */
+  const onScroll = useCallback((fn) => {
+    listeners.current.add(fn);
+    return () => listeners.current.delete(fn);
+  }, []);
+
+  const value = useMemo(() => ({ scrollTo, lock, onScroll }), [scrollTo, lock, onScroll]);
 
   return <SmoothScrollContext.Provider value={value}>{children}</SmoothScrollContext.Provider>;
 }
