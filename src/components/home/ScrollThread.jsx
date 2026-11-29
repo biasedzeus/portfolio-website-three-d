@@ -21,14 +21,20 @@ function offsetWithin(el, container) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+const f = (n) => n.toFixed(1);
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
 /**
  * Smooth curve through every waypoint (Catmull-Rom converted to cubic Béziers),
- * sampled so scroll position can map to an exact point without DOM measuring.
+ * sampled so scroll position maps to an exact point without DOM measuring.
+ * `prefix[k]` is the path data for segments 0..k-1, so a frame only appends
+ * one partial curve instead of rebuilding the whole line.
  */
 function buildThread(points) {
-  const samples = [points[0]];
+  const samples = [[...points[0], 0]];
   const waypointLength = [0];
-  const segments = [];
+  const curves = [];
+  const prefix = [`M${f(points[0][0])} ${f(points[0][1])}`];
   let length = 0;
 
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -38,9 +44,8 @@ function buildThread(points) {
     const p3 = points[i + 2] || p2;
     const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
     const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    segments.push(
-      `M${p1[0]} ${p1[1]} C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`
-    );
+    curves.push([p1, c1, c2, p2]);
+    prefix.push(`${prefix[i]} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`);
 
     for (let s = 1; s <= SAMPLES_PER_SEGMENT; s += 1) {
       const t = s / SAMPLES_PER_SEGMENT;
@@ -53,20 +58,29 @@ function buildThread(points) {
     }
     waypointLength.push(length);
   }
-  samples[0] = [...points[0], 0];
-  return { d: segments.join(" "), segments, samples, waypointLength, total: length };
+  return { d: prefix[prefix.length - 1], curves, prefix, samples, waypointLength, total: length };
 }
 
-/** Binary search the sampled curve for the point at a given length. */
-function pointAt(samples, len) {
-  let lo = 0;
-  let hi = samples.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (samples[mid][2] < len) lo = mid + 1;
-    else hi = mid;
-  }
-  return samples[lo];
+/** Curve parameter (0..1) at which segment `k` reaches `len` along the whole thread. */
+function paramAt(samples, k, len) {
+  const base = k * SAMPLES_PER_SEGMENT;
+  let s = 1;
+  while (s < SAMPLES_PER_SEGMENT && samples[base + s][2] < len) s += 1;
+  const a = samples[base + s - 1][2];
+  const b = samples[base + s][2];
+  const frac = b > a ? Math.min(1, Math.max(0, (len - a) / (b - a))) : 1;
+  return (s - 1 + frac) / SAMPLES_PER_SEGMENT;
+}
+
+/** First part of a cubic Bézier split at `t` (de Casteljau), as path data. */
+function partialCurve([p0, p1, p2, p3], t) {
+  const a = lerp(p0, p1, t);
+  const b = lerp(p1, p2, t);
+  const c = lerp(p2, p3, t);
+  const ab = lerp(a, b, t);
+  const bc = lerp(b, c, t);
+  const end = lerp(ab, bc, t);
+  return { d: ` C${f(a[0])} ${f(a[1])} ${f(ab[0])} ${f(ab[1])} ${f(end[0])} ${f(end[1])}`, end };
 }
 
 /**
@@ -83,8 +97,8 @@ export default function ScrollThread({ containerRef }) {
   const reduce = useReducedMotion();
   const [geo, setGeo] = useState(null);
   const headRef = useRef(null);
+  const lineRef = useRef(null);
   const nodeRefs = useRef([]);
-  const segmentRefs = useRef([]);
   const { onScroll } = useSmoothScroll();
 
   const measure = useCallback(() => {
@@ -148,57 +162,35 @@ export default function ScrollThread({ containerRef }) {
     }
     const extraState = extras.map(() => false);
 
-    const lastSegment = keys.length - 2;
     let lastTip = NaN;
-    let lastActive = -2;
     let lastReached = -1;
 
-    // Each segment is its own small path, so a scroll frame repaints only the
-    // segment being drawn instead of one page-tall path.
-    // Fully drawn / hidden segments use visibility, not a dash offset of 0 or 1:
-    // at those boundaries rounding can leak a round-cap dot that flickers.
-    const setSegment = (k, visible) => {
-      const el = segmentRefs.current[k];
-      if (!el) return;
-      if (visible <= 0) {
-        el.style.visibility = "hidden";
-      } else {
-        el.style.visibility = "visible";
-        el.style.strokeDashoffset = visible >= 1 ? "0" : (1 - visible).toFixed(4);
-      }
-    };
-
+    // The drawn line is real geometry, not a dashed stroke: completed segments
+    // plus the exact part of the current one. Dashes on many small paths left
+    // round-cap dots behind when a fast scroll crossed several segments at once.
     const update = () => {
       const tip = Math.round(window.scrollY + window.innerHeight * HEAD_AT - pageTop);
       if (tip === lastTip) return;
       lastTip = tip;
 
-      // Which segment is the tip in, and how far along it?
-      let active = -1;
-      let t = 0;
-      if (tip >= keys[keys.length - 1]) active = lastSegment + 1;
-      else if (tip > keys[0]) {
-        active = 0;
-        while (tip > keys[active + 1]) active += 1;
-        t = (tip - keys[active]) / (keys[active + 1] - keys[active]);
-      }
-
-      if (active !== lastActive) {
-        for (let k = 0; k <= lastSegment; k += 1) setSegment(k, k < active ? 1 : 0);
-        lastActive = active;
-      }
-      if (active >= 0 && active <= lastSegment) setSegment(active, t);
-
-      const len =
-        active > lastSegment
-          ? thread.total
-          : active < 0
-            ? 0
-            : thread.waypointLength[active] + t * (thread.waypointLength[active + 1] - thread.waypointLength[active]);
-      const [x, y] = pointAt(thread.samples, len);
+      const line = lineRef.current;
       const head = headRef.current;
-      head.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      head.style.opacity = len > 0 && len < thread.total ? "1" : "0";
+      if (tip <= keys[0]) {
+        line.setAttribute("d", "");
+        head.style.opacity = "0";
+      } else if (tip >= keys[keys.length - 1]) {
+        line.setAttribute("d", thread.d);
+        head.style.opacity = "0";
+      } else {
+        let k = 0;
+        while (tip > keys[k + 1]) k += 1;
+        const t = (tip - keys[k]) / (keys[k + 1] - keys[k]);
+        const len = thread.waypointLength[k] + t * (thread.waypointLength[k + 1] - thread.waypointLength[k]);
+        const { d, end } = partialCurve(thread.curves[k], paramAt(thread.samples, k, len));
+        line.setAttribute("d", thread.prefix[k] + d);
+        head.setAttribute("transform", `translate(${f(end[0])} ${f(end[1])})`);
+        head.style.opacity = "1";
+      }
 
       // Stops only change when the tip crosses one, so skip the DOM otherwise.
       let reached = -1;
@@ -235,16 +227,7 @@ export default function ScrollThread({ containerRef }) {
     >
       {/* Faint track shows where the thread is heading */}
       <path d={geo.thread.d} className="thread-track" />
-      {geo.thread.segments.map((d, k) => (
-        <path
-          key={d}
-          ref={(el) => (segmentRefs.current[k] = el)}
-          d={d}
-          pathLength="1"
-          className="thread-line"
-          style={{ strokeDasharray: "1 2", strokeDashoffset: 0, visibility: reduce ? "visible" : "hidden" }}
-        />
-      ))}
+      <path ref={lineRef} d={reduce ? geo.thread.d : ""} className="thread-line" />
 
       {geo.stops.map((s, i) => (
         <circle
