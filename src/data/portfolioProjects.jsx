@@ -20,25 +20,6 @@ export const portfolioProjects = [
     techUsed: ["Next.js", "React", "TypeScript", "ProseMirror", "Tiptap", "Framer Motion", "Tailwind CSS"],
   },
   {
-    id: "gethired",
-    title: "GetHired",
-    category: "AI career workspace, in progress",
-    summary: "An AI workspace that turns one resume into targeted applications.",
-    description:
-      "A workspace that turns one resume into targeted job applications, with real-time PDF parsing and inline edit suggestions.",
-    role: "Design & engineering",
-    dates: "In development",
-    site_URL: "https://get-hired-next.vercel.app/",
-    features: [
-      "Real-time PDF parsing with structure-aware editing",
-      "Job-description matching with highlighted gaps",
-      "Conversational editing workspace with document analyser feedback",
-      "Built for high-velocity applicants and career coaches",
-    ],
-    note: "Suggestions are anchored to positions in the parsed document, so each edit lands where it was proposed.",
-    techUsed: ["React", "TypeScript", "OpenAI API", "PDF.js", "Tailwind CSS", "Express"],
-  },
-  {
     id: "lumen",
     title: "Lumen",
     category: "AI docs assistant",
@@ -131,5 +112,24 @@ export const portfolioProjects = [
     ],
     note: "One renderer replaced hand-built forms across products. Validation rules live with the data and the UI follows them.",
     techUsed: ["React", "TypeScript", "ReactFlow", "Redux", "RxJS", "Formik", "Yup", "AWS"],
+  },
+  {
+    id: "gethired",
+    title: "GetHired",
+    category: "AI career workspace, in progress",
+    summary: "An AI workspace that turns one resume into targeted applications.",
+    description:
+      "A workspace that turns one resume into targeted job applications, with real-time PDF parsing and inline edit suggestions.",
+    role: "Design & engineering",
+    dates: "In development",
+    site_URL: "https://get-hired-next.vercel.app/",
+    features: [
+      "Real-time PDF parsing with structure-aware editing",
+      "Job-description matching with highlighted gaps",
+      "Conversational editing workspace with document analyser feedback",
+      "Built for high-velocity applicants and career coaches",
+    ],
+    note: "Suggestions are anchored to positions in the parsed document, so each edit lands where it was proposed.",
+    techUsed: ["React", "TypeScript", "OpenAI API", "PDF.js", "Tailwind CSS", "Express"],
   },
 ];
