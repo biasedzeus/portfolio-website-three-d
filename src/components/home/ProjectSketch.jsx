@@ -177,7 +177,179 @@ function GetHiredSketch() {
   );
 }
 
-const SKETCHES = { vfxai: VfxSketch, granitestack: GraniteSketch, gethired: GetHiredSketch };
+function LumenSketch() {
+  return (
+    <>
+      <rect x="20" y="20" width="250" height="260" rx="4" fill="#fff" />
+      <rect x="126" y="38" width="128" height="22" rx="11" fill={C.ink} />
+      <text x="136" y="52" fontSize="7" fill={C.paper}>What is the PTO policy?</text>
+      <g fill={C.faint}>
+        <rect x="36" y="78" width="190" height="6" />
+        <rect x="36" y="90" width="170" height="6" />
+        <rect x="36" y="102" width="184" height="6" />
+        <rect x="36" y="114" width="120" height="6" />
+      </g>
+      <g fontSize="6" fill="#fff">
+        <rect x="160" y="112" width="14" height="10" rx="2" fill={C.blue} />
+        <text x="164" y="120">1</text>
+        <rect x="36" y="130" width="14" height="10" rx="2" fill={C.blue} />
+        <text x="40" y="138">2</text>
+      </g>
+      <rect x="36" y="150" width="0" height="6" fill={C.faint}>
+        <animate attributeName="width" values="0;150;150;0" keyTimes="0;.45;.9;1" dur="4s" repeatCount="indefinite" />
+      </rect>
+      <rect x="36" y="162" width="0" height="6" fill={C.faint}>
+        <animate attributeName="width" values="0;0;110;110;0" keyTimes="0;.35;.7;.9;1" dur="4s" repeatCount="indefinite" />
+      </rect>
+      <rect x="36" y="244" width="218" height="22" rx="11" fill="none" stroke={C.faint} />
+      <text x="48" y="258" fontSize="7" fill={C.mute}>Ask about your documents…</text>
+      <path d="M174 117 L282 72" stroke={C.blue} strokeDasharray="2 2">
+        <animate attributeName="stroke-dashoffset" values="0;-8" dur="1s" repeatCount="indefinite" />
+      </path>
+      <rect x="282" y="20" width="98" height="260" rx="4" fill={C.panel} />
+      <g fontSize="6.5">
+        <text x="290" y="36" fill={C.mute}>SOURCES</text>
+        <rect x="290" y="46" width="82" height="60" rx="3" fill="#fff" stroke={C.blue}>
+          <animate attributeName="stroke-width" values="1;2;1" dur="1.6s" repeatCount="indefinite" />
+        </rect>
+        <text x="296" y="58" fill={C.ink}>1 · Handbook p.12</text>
+        <rect x="296" y="66" width="70" height="4" fill={C.faint} />
+        <rect x="296" y="74" width="62" height="4" fill={C.blue} opacity=".35" />
+        <rect x="296" y="82" width="66" height="4" fill={C.faint} />
+        <rect x="290" y="114" width="82" height="52" rx="3" fill="#fff" />
+        <text x="296" y="126" fill={C.ink}>2 · Q3 plan p.4</text>
+        <rect x="296" y="134" width="70" height="4" fill={C.faint} />
+        <rect x="296" y="142" width="58" height="4" fill={C.faint} />
+      </g>
+    </>
+  );
+}
+
+const BARS = [42, 58, 50, 74, 66, 92, 84];
+
+function KestrelSketch() {
+  return (
+    <>
+      <rect x="20" y="20" width="70" height="260" rx="4" fill={C.ink} />
+      <g fontSize="6.5">
+        <text x="30" y="40" fill="#fff">Kestrel</text>
+        {["Overview", "Orders", "Customers", "Products", "Team"].map((t, i) => (
+          <text key={t} x="30" y={66 + i * 18} fill={i === 0 ? "#fff" : "#8C8A83"}>{t}</text>
+        ))}
+      </g>
+      <g fontSize="6.5">
+        {[
+          ["REVENUE", "$65,330"],
+          ["ORDERS", "153"],
+          ["AVG ORDER", "$426"],
+        ].map(([k, v], i) => (
+          <g key={k} transform={`translate(${100 + i * 94} 20)`}>
+            <rect width="86" height="52" rx="4" fill="#fff" />
+            <text x="8" y="16" fill={C.mute}>{k}</text>
+            <text x="8" y="38" fill={C.ink} fontSize="15" fontWeight="700" letterSpacing="-1">{v}</text>
+          </g>
+        ))}
+      </g>
+      <rect x="100" y="80" width="274" height="110" rx="4" fill="#fff" />
+      {BARS.map((h, i) => (
+        <rect key={i} x={116 + i * 36} y={178 - h} width="20" height={h} fill={i === BARS.length - 1 ? C.blue : C.faint}>
+          <animate attributeName="height" values={`${h * 0.4};${h};${h}`} keyTimes="0;.4;1" dur="4s" repeatCount="indefinite" />
+          <animate attributeName="y" values={`${178 - h * 0.4};${178 - h};${178 - h}`} keyTimes="0;.4;1" dur="4s" repeatCount="indefinite" />
+        </rect>
+      ))}
+      <rect x="100" y="198" width="274" height="82" rx="4" fill="#fff" />
+      <g fontSize="6.5">
+        <text x="110" y="214" fill={C.mute}>ORDER</text>
+        <text x="200" y="214" fill={C.mute}>STATUS</text>
+        <text x="320" y="214" fill={C.mute}>TOTAL</text>
+        {[
+          ["#1042", "Shipped", "$128"],
+          ["#1041", "Paid", "$342"],
+          ["#1040", "Pending", "$76"],
+        ].map(([o, s, t], i) => (
+          <g key={o} transform={`translate(0 ${i * 18})`}>
+            <text x="110" y="232" fill={C.ink}>{o}</text>
+            <rect x="198" y="224" width="40" height="11" rx="5.5" fill={s === "Pending" ? C.red : C.blue} opacity=".14" />
+            <text x="203" y="232" fill={s === "Pending" ? C.red : C.blue}>{s}</text>
+            <text x="320" y="232" fill={C.ink}>{t}</text>
+          </g>
+        ))}
+        <rect x="104" y="222" width="266" height="16" rx="2" fill={C.blue} opacity=".07">
+          <animate attributeName="y" values="222;240;258;222" dur="3s" calcMode="discrete" repeatCount="indefinite" />
+        </rect>
+      </g>
+    </>
+  );
+}
+
+const PRINTS = [
+  { x: 20, fill: C.ink, accent: C.blue, name: "Eclipse" },
+  { x: 112, fill: C.blue, accent: C.paper, name: "Undertow" },
+  { x: 204, fill: C.panel, accent: C.red, name: "Woven" },
+];
+const WIRE = "M104 51 H136 M224 51 H256";
+const WEBHOOK = "M300 66 C300 96 180 96 180 66";
+
+function HalftoneSketch() {
+  return (
+    <>
+      {PRINTS.map((p, i) => (
+        <g key={p.name}>
+          <rect x={p.x} y="24" width="84" height="112" rx="2" fill="#fff" />
+          <rect x={p.x + 8} y="32" width="68" height="84" fill={p.fill} />
+          <circle cx={p.x + 42} cy="74" r="16" fill={p.accent} opacity=".9">
+            <animate attributeName="r" values="12;20;12" dur={`${3 + i}s`} repeatCount="indefinite" />
+          </circle>
+          <text x={p.x} y="150" fontSize="7" fill={C.ink}>{p.name}</text>
+          <text x={p.x + 62} y="150" fontSize="7" fill={C.mute}>$38</text>
+        </g>
+      ))}
+      <rect x="296" y="24" width="84" height="134" rx="4" fill={C.ink} />
+      <g fontSize="6.5">
+        <text x="304" y="40" fill="#8C8A83">CART · 2</text>
+        <rect x="304" y="48" width="68" height="4" fill="#3a3a37" />
+        <rect x="304" y="58" width="52" height="4" fill="#3a3a37" />
+        <text x="304" y="84" fill="#fff">Total  $76.00</text>
+        <rect x="304" y="96" width="68" height="20" rx="3" fill={C.blue} />
+        <text x="314" y="109" fill="#fff">Checkout →</text>
+      </g>
+      <g transform="translate(20 178)">
+        <rect width="360" height="102" rx="4" fill={C.panel} />
+        <g fontSize="6.5">
+          <text x="16" y="20" fill={C.mute}>CHECKOUT · SIGNED WEBHOOK</text>
+          {[
+            ["Storefront", 16],
+            ["NestJS API", 136],
+            ["Stripe", 256],
+          ].map(([t, x]) => (
+            <g key={t}>
+              <rect x={x} y="36" width="88" height="30" rx="4" fill="#fff" stroke={C.ink} />
+              <text x={x + 10} y="54" fill={C.ink}>{t}</text>
+            </g>
+          ))}
+          <text x="256" y="90" fill={C.mute}>evt processed once</text>
+        </g>
+        <path d={WIRE} stroke={C.ink} />
+        <path d={WEBHOOK} stroke={C.red} fill="none" strokeDasharray="3 3" />
+        <circle r="3" fill={C.blue}>
+          <animateMotion dur="2.4s" repeatCount="indefinite" path={WIRE} />
+        </circle>
+        <circle r="3" fill={C.red}>
+          <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path={WEBHOOK} />
+        </circle>
+      </g>
+    </>
+  );
+}
+
+const SKETCHES = {
+  vfxai: VfxSketch,
+  granitestack: GraniteSketch,
+  gethired: GetHiredSketch,
+  lumen: LumenSketch,
+  kestrel: KestrelSketch,
+  halftone: HalftoneSketch,
+};
 
 function ProjectSketch({ id, className = "" }) {
   const Sketch = SKETCHES[id];
