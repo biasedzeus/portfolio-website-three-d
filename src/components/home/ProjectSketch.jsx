@@ -342,6 +342,102 @@ function HalftoneSketch() {
   );
 }
 
+// Upframe: a before/after frame (pixelated original vs sharp upscale) with a
+// sweeping split, a frame strip gaining in-between frames, and a progress bar.
+const FRAME = { x: 20, y: 20, w: 360, h: 170 };
+const hillBack = (x) => 120 + 18 * Math.sin((x - 20) / 46);
+const hillFront = (x) => 148 + 14 * Math.cos((x - 20) / 38);
+const sceneColor = (x, y) => {
+  if (y > hillFront(x)) return C.blue;
+  if (y > hillBack(x)) return C.faint;
+  if ((x - 300) ** 2 + (y - 66) ** 2 < 22 ** 2) return C.red;
+  return C.panel;
+};
+const CELL = 15;
+const PIXELS = [];
+for (let y = FRAME.y; y < FRAME.y + FRAME.h; y += CELL) {
+  for (let x = FRAME.x; x < FRAME.x + FRAME.w; x += CELL) {
+    PIXELS.push({ x, y, fill: sceneColor(x + CELL / 2, y + CELL / 2) });
+  }
+}
+const curve = (fn) => {
+  let d = `M${FRAME.x} ${FRAME.y + FRAME.h}`;
+  for (let x = FRAME.x; x <= FRAME.x + FRAME.w; x += 6) d += ` L${x} ${fn(x).toFixed(1)}`;
+  return `${d} L${FRAME.x + FRAME.w} ${FRAME.y + FRAME.h} Z`;
+};
+const BACK_HILL = curve(hillBack);
+const FRONT_HILL = curve(hillFront);
+const SPLIT = { values: "120;280;120", dur: "5s" };
+const STRIP = [36, 82, 128, 174, 220, 266, 312, 358];
+
+function UpframeSketch() {
+  const uid = useId().replace(/:/g, "");
+  const frameClip = `frame-${uid}`;
+  const leftClip = `left-${uid}`;
+  return (
+    <>
+      <defs>
+        <clipPath id={frameClip}>
+          <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="4" />
+        </clipPath>
+        <clipPath id={leftClip}>
+          <rect x={FRAME.x} y={FRAME.y} width="100" height={FRAME.h}>
+            <animate attributeName="width" values="100;260;100" dur={SPLIT.dur} repeatCount="indefinite" />
+          </rect>
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${frameClip})`}>
+        <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill={C.panel} />
+        <circle cx="300" cy="66" r="22" fill={C.red} />
+        <path d={BACK_HILL} fill={C.faint} />
+        <path d={FRONT_HILL} fill={C.blue} />
+        <g clipPath={`url(#${leftClip})`}>
+          {PIXELS.map((p) => (
+            <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width={CELL} height={CELL} fill={p.fill} />
+          ))}
+        </g>
+      </g>
+      <line y1={FRAME.y} y2={FRAME.y + FRAME.h} stroke="#fff" strokeWidth="2">
+        <animate attributeName="x1" values={SPLIT.values} dur={SPLIT.dur} repeatCount="indefinite" />
+        <animate attributeName="x2" values={SPLIT.values} dur={SPLIT.dur} repeatCount="indefinite" />
+      </line>
+      <circle cy={FRAME.y + FRAME.h / 2} r="9" fill="#fff">
+        <animate attributeName="cx" values={SPLIT.values} dur={SPLIT.dur} repeatCount="indefinite" />
+      </circle>
+      <g fontSize="6.5">
+        <rect x="28" y="28" width="46" height="13" rx="2" fill={C.ink} />
+        <text x="33" y="37" fill="#fff">ORIGINAL</text>
+        <rect x="334" y="28" width="38" height="13" rx="2" fill={C.ink} />
+        <text x="339" y="37" fill="#fff">4× AI</text>
+      </g>
+      <g fontSize="6.5">
+        <text x="20" y="212" fill={C.mute}>FRAMES 30 → 60 FPS</text>
+        {STRIP.map((x) => (
+          <rect key={x} x={x} y="220" width="6" height="24" rx="1" fill={C.ink} />
+        ))}
+        {STRIP.slice(0, -1).map((x, i) => (
+          <rect key={`new-${x}`} x={x + 20} y="226" width="6" height="12" rx="1" fill={C.blue} opacity="0">
+            <animate
+              attributeName="opacity"
+              values="0;0;1;1;0"
+              keyTimes={`0;${(0.08 * i).toFixed(2)};${(0.08 * i + 0.08).toFixed(2)};.9;1`}
+              dur="4s"
+              repeatCount="indefinite"
+            />
+          </rect>
+        ))}
+      </g>
+      <g fontSize="6.5">
+        <text x="20" y="266" fill={C.mute}>ON YOUR GPU · NO UPLOAD</text>
+        <rect x="20" y="274" width="360" height="6" rx="3" fill={C.faint} />
+        <rect x="20" y="274" width="0" height="6" rx="3" fill={C.ink}>
+          <animate attributeName="width" values="0;360;360" keyTimes="0;.85;1" dur="5s" repeatCount="indefinite" />
+        </rect>
+      </g>
+    </>
+  );
+}
+
 const SKETCHES = {
   vfxai: VfxSketch,
   granitestack: GraniteSketch,
@@ -349,6 +445,7 @@ const SKETCHES = {
   lumen: LumenSketch,
   kestrel: KestrelSketch,
   halftone: HalftoneSketch,
+  upframe: UpframeSketch,
 };
 
 function ProjectSketch({ id, className = "" }) {

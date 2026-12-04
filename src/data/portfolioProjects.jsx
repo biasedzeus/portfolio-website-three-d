@@ -20,25 +20,6 @@ export const portfolioProjects = [
     techUsed: ["Next.js", "React", "TypeScript", "ProseMirror", "Tiptap", "Framer Motion", "Tailwind CSS"],
   },
   {
-    id: "granitestack",
-    title: "GraniteStack",
-    category: "Enterprise platform builder",
-    summary: "An award-winning platform builder that turns manual workflows into software.",
-    description:
-      "An award-winning no-code platform that turns manual business workflows into production software, with visual node workspaces and a schema-driven form engine.",
-    role: "Software Engineer",
-    dates: "Oct 2022 to Jan 2025",
-    site_URL: "https://www.granitestack.com/",
-    features: [
-      "Dynamic form rendering engine converting SQL schemas into fully validated React forms",
-      "ReactFlow node workspaces mapping database structures and business logic",
-      "Multi-tenant state management and rendering performance with Redux and RxJS",
-      "Platform enhancements that directly contributed to winning 3 new clients",
-    ],
-    note: "One renderer replaced hand-built forms across products. Validation rules live with the data and the UI follows them.",
-    techUsed: ["React", "TypeScript", "ReactFlow", "Redux", "RxJS", "Formik", "Yup", "AWS"],
-  },
-  {
     id: "gethired",
     title: "GetHired",
     category: "AI career workspace, in progress",
@@ -113,5 +94,42 @@ export const portfolioProjects = [
     ],
     note: "Each Stripe event ID is recorded as it is processed, so a retried webhook can never fulfil an order twice.",
     techUsed: ["NestJS", "Next.js", "TypeScript", "Stripe", "Prisma", "PostgreSQL"],
+  },
+  {
+    id: "upframe",
+    title: "Upframe",
+    category: "In-browser video enhancer",
+    summary: "Upscale and smooth video on your own GPU, with nothing uploaded.",
+    description:
+      "Drop a video to make it up to 4× sharper and 2× smoother. Real-ESRGAN, Anime4K and RIFE frame interpolation run on the visitor's graphics chip through WebGPU and WebCodecs, so the video never leaves the device.",
+    role: "Design & engineering",
+    dates: "2026",
+    features: [
+      "Real-ESRGAN upscaling and RIFE frame interpolation on WebGPU through ONNX Runtime Web",
+      "WebCodecs decode and hardware encode in a Web Worker, streamed to disk as MP4",
+      "Before/after player, live progress in the tab title and a notification when it's done",
+      "No server: a strict CSP blocks uploads, and models download once and stay cached",
+    ],
+    note: "Frames never leave the GPU, and GPU work is paced in short bursts, so the rest of the computer stays smooth while a video is processing.",
+    techUsed: ["Next.js", "TypeScript", "WebGPU", "WebCodecs", "ONNX Runtime Web", "Tailwind CSS"],
+  },
+  {
+    id: "granitestack",
+    title: "GraniteStack",
+    category: "Enterprise platform builder",
+    summary: "An award-winning platform builder that turns manual workflows into software.",
+    description:
+      "An award-winning no-code platform that turns manual business workflows into production software, with visual node workspaces and a schema-driven form engine.",
+    role: "Software Engineer",
+    dates: "Oct 2022 to Jan 2025",
+    site_URL: "https://www.granitestack.com/",
+    features: [
+      "Dynamic form rendering engine converting SQL schemas into fully validated React forms",
+      "ReactFlow node workspaces mapping database structures and business logic",
+      "Multi-tenant state management and rendering performance with Redux and RxJS",
+      "Platform enhancements that directly contributed to winning 3 new clients",
+    ],
+    note: "One renderer replaced hand-built forms across products. Validation rules live with the data and the UI follows them.",
+    techUsed: ["React", "TypeScript", "ReactFlow", "Redux", "RxJS", "Formik", "Yup", "AWS"],
   },
 ];
