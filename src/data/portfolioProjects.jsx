@@ -85,6 +85,7 @@ export const portfolioProjects = [
       "Drop a video to make it up to 4× sharper and 2× smoother. Real-ESRGAN, Anime4K and RIFE frame interpolation run on the visitor's graphics chip through WebGPU and WebCodecs, so the video never leaves the device.",
     role: "Design & engineering",
     dates: "2026",
+    site_URL: "https://upscalerr.netlify.app/",
     features: [
       "Real-ESRGAN upscaling and RIFE frame interpolation on WebGPU through ONNX Runtime Web",
       "WebCodecs decode and hardware encode in a Web Worker, streamed to disk as MP4",
