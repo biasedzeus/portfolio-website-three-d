@@ -5,8 +5,8 @@ import Reveal from "../ui/Reveal";
 
 // Each entry is [text, isEmphasised].
 const QUOTE = [
-  ["I like the hard parts of the frontend: editors, complex state and the shared code other teams", false],
-  ["build on.", true],
+  ["I like the hard parts of building products: editors, complex state, data models and AI that people can", false],
+  ["trust.", true],
 ];
 const WORDS = QUOTE.flatMap(([text, em]) => text.split(" ").map((word) => ({ word, em })));
 
@@ -64,8 +64,9 @@ export default function About() {
       <div className="mt-[clamp(64px,9vw,128px)] grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-x-8">
         <Reveal className="max-w-[48ch] space-y-4 text-[17px] text-ink-2 md:col-span-5">
           <p>
-            I'm Bhanu, a senior frontend engineer with 5+ years of experience. I specialise in document editors, visual
-            workspaces, state management and component libraries.
+            I'm Bhanu, a senior full stack engineer with 5+ years of experience. I build the whole product: interfaces
+            like document editors and visual workspaces, and the APIs, databases, auth, payments and AI retrieval behind
+            them.
           </p>
           <p>I work closely with designers, care about performance and detail, and write code other engineers can maintain.</p>
         </Reveal>

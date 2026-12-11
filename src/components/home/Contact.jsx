@@ -30,7 +30,7 @@ export default function Contact() {
     <section id="contact" data-thread-end className="bg-band text-band-ink">
       <div className="wrap pt-[clamp(100px,13vw,200px)]">
         <Reveal as="p" className="label !text-band-mute">
-          Open to senior and staff frontend roles
+          Open to senior full stack roles and freelance projects
         </Reveal>
         <Reveal
           as="h2"

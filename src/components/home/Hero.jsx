@@ -147,8 +147,8 @@ export default function Hero() {
 
       <div className="grid grid-cols-12 gap-x-[clamp(16px,2vw,32px)] gap-y-8">
         <Reveal className="col-span-12 lg:col-span-3">
-          <p className="mb-1 text-[15px] font-medium">Senior Frontend Engineer</p>
-          <p className="label">Editors, workflow tools and AI products</p>
+          <p className="mb-1 text-[15px] font-medium">Senior Full Stack Engineer</p>
+          <p className="label">Web apps, AI products and the backends behind them</p>
         </Reveal>
 
         <Reveal
@@ -156,8 +156,8 @@ export default function Hero() {
           delay={80}
           className="col-span-12 type-display text-[clamp(22px,2.1vw,32px)] leading-[1.18] md:col-span-8 lg:col-span-6"
         >
-          I build complex frontends: rich-text editors, visual workflow tools and AI products. Most recently I led the
-          frontend team at VFX AI.
+          I build full stack products end to end: Next.js apps with their APIs, databases, payments and AI features. Most
+          recently I led the frontend team at VFX AI.
         </Reveal>
 
         <Reveal as="dl" delay={160} className="col-span-12 text-sm md:col-span-4 lg:col-span-3">

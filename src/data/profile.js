@@ -44,10 +44,11 @@ export const ENGINEERING = [
 ];
 
 export const EXPERTISE = [
+  "Full stack product builds",
   "Frontend architecture",
+  "APIs, databases & auth",
+  "AI & retrieval (RAG)",
   "Editors & document models",
-  "State management",
-  "Performance",
   "Component libraries",
   "Technical leadership",
 ];
@@ -57,7 +58,9 @@ export const TOOLKIT = [
   { name: "TypeScript", group: "Core" },
   { name: "ProseMirror, Tiptap", group: "Editors" },
   { name: "Redux, RxJS", group: "State" },
-  { name: "Node, GraphQL, REST", group: "API" },
+  { name: "Node, NestJS, GraphQL, REST", group: "API" },
+  { name: "PostgreSQL, Prisma", group: "Data" },
+  { name: "LLM APIs, RAG", group: "AI" },
   { name: "AWS, CI/CD, Webpack", group: "Infra" },
 ];
 

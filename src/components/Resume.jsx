@@ -132,7 +132,7 @@ export default function Resume() {
             <h2 className="font-serif text-2xl text-ink uppercase font-extrabold tracking-tight">Summary</h2>
           </div>
           <p className="font-sans text-[15px] text-on-surface-variant leading-relaxed font-normal max-w-2xl">
-            Senior frontend engineer with 5+ years of experience building React and Next.js products, including rich-text editors, workflow builders and AI tools.
+            Senior full stack engineer with 5+ years of experience building React and Next.js products end to end, including rich-text editors, workflow builders, AI tools and the Node APIs and Postgres databases behind them.
           </p>
         </section>
 
