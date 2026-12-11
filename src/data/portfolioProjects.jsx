@@ -20,6 +20,25 @@ export const portfolioProjects = [
     techUsed: ["Next.js", "React", "TypeScript", "ProseMirror", "Tiptap", "Framer Motion", "Tailwind CSS"],
   },
   {
+    id: "nyayasetu",
+    title: "NyayaSetu",
+    category: "AI legal-rights assistant",
+    summary: "Plain-language answers about Indian law, in Hindi or English, every one tied to the exact section.",
+    description:
+      "Ordinary people in India ask about rent, police, wages, fraud or family problems, by typing or speaking, and get a short answer with the law that applies and the steps to take. They can also scan a notice or agreement and ask about it. Answers come only from official Acts and practical guides written from government pages.",
+    role: "Design & engineering",
+    dates: "2026",
+    site_URL: "https://biasedzeus-nyayasetu.netlify.app/",
+    features: [
+      "Retrieval over 35 official Acts plus practical guides, fused keyword and stemmed search in Postgres",
+      "A fast model re-picks the best sections from a 30-piece shortlist before each answer",
+      "Citation checks drop invented section numbers; answers show a headline, the law and tick-off steps",
+      "Scanned papers read by a vision model, Google sign-in with PKCE, Razorpay plans and an eval suite",
+    ],
+    note: "The model may only state what the retrieved sources say, and the server checks every cited section against them, so a confident-sounding but invented section never reaches the user.",
+    techUsed: ["Next.js", "TypeScript", "Groq", "Vercel AI SDK", "Prisma", "PostgreSQL", "Tailwind CSS"],
+  },
+  {
     id: "lumen",
     title: "Lumen",
     category: "AI docs assistant",

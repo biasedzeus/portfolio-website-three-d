@@ -438,6 +438,62 @@ function UpframeSketch() {
   );
 }
 
+function NyayaSketch() {
+  const steps = ["Tell your bank at once", "Call 1930 within 3 days", "Ask the RBI Ombudsman"];
+  return (
+    <>
+      <rect x="20" y="20" width="250" height="260" rx="4" fill={C.panel} />
+      <rect x="120" y="32" width="138" height="22" rx="11" fill={C.ink} />
+      <text x="130" y="46" fontSize="7" fill={C.paper}>UPI fraud — what do I do?</text>
+      <g fontSize="7">
+        <text x="32" y="76" fill={C.ink} fontSize="9">You get the money back</text>
+        <text x="32" y="88" fill={C.ink} fontSize="9">if you report in time.</text>
+        <rect x="32" y="98" width="128" height="16" rx="8" fill={C.blue} />
+        <text x="40" y="109" fill="#fff">§ RBI rules · para 67 [1]</text>
+      </g>
+      {steps.map((step, i) => (
+        <g key={step} transform={`translate(32 ${128 + i * 34})`}>
+          <rect width="226" height="26" rx="3" fill="#fff" />
+          <circle cx="13" cy="13" r="7" fill="none" stroke={C.ink} strokeWidth="1.5" />
+          <path d="M9.5 13 l2.5 2.5 l4.5-5" stroke={C.ink} strokeWidth="1.6" fill="none" opacity="0">
+            <animate
+              attributeName="opacity"
+              values="0;0;1;1;0"
+              keyTimes={`0;${(0.2 + i * 0.2).toFixed(1)};${(0.25 + i * 0.2).toFixed(2)};.92;1`}
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <text x="28" y="16" fontSize="7" fill={C.ink}>{step}</text>
+        </g>
+      ))}
+      <rect x="32" y="236" width="80" height="18" rx="9" fill={C.ink} />
+      <text x="42" y="248" fontSize="7" fill={C.paper}>हिं · EN</text>
+      <circle cx="248" cy="245" r="12" fill={C.red}>
+        <animate attributeName="r" values="11;14;11" dur="1.8s" repeatCount="indefinite" />
+      </circle>
+      <rect x="245" y="238" width="6" height="10" rx="3" fill="#fff" />
+      <rect x="282" y="20" width="98" height="260" rx="4" fill={C.ink} />
+      <text x="292" y="38" fontSize="6.5" fill={C.mute}>SOURCES</text>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} transform={`translate(292 ${50 + i * 56})`}>
+          <rect width="78" height="46" rx="3" fill="#232321" />
+          <rect x="6" y="7" width="12" height="12" rx="2" fill={i === 0 ? C.blue : "#3a3a37"} />
+          <rect x="24" y="9" width="44" height="4" rx="2" fill="#555" />
+          <rect x="24" y="16" width="30" height="3" rx="1.5" fill="#3a3a37" />
+          <rect x="6" y="26" width="64" height="3" rx="1.5" fill="#3a3a37" />
+          <rect x="6" y="33" width="50" height="3" rx="1.5" fill="#3a3a37" />
+          {i === 0 && (
+            <rect width="78" height="46" rx="3" fill="none" stroke={C.blue} strokeWidth="1.5">
+              <animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite" />
+            </rect>
+          )}
+        </g>
+      ))}
+    </>
+  );
+}
+
 const SKETCHES = {
   vfxai: VfxSketch,
   granitestack: GraniteSketch,
@@ -446,6 +502,7 @@ const SKETCHES = {
   kestrel: KestrelSketch,
   halftone: HalftoneSketch,
   upframe: UpframeSketch,
+  nyayasetu: NyayaSketch,
 };
 
 function ProjectSketch({ id, className = "" }) {

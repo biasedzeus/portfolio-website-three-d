@@ -104,6 +104,22 @@ export default function CaseStudyPanel({ project, index, total, nextProject, onN
           <ProjectSketch id={project.id} />
         </div>
 
+        {project.site_URL && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              href={project.site_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-paper transition-opacity hover:opacity-85"
+            >
+              Visit live site <span aria-hidden="true">↗</span>
+            </a>
+            <span className="text-[13px] text-mute">
+              {project.site_URL.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+            </span>
+          </div>
+        )}
+
         <div className="mt-12">
           <Section title="Context">
             <p className="max-w-[58ch] text-ink-2">{project.description}</p>
@@ -124,13 +140,6 @@ export default function CaseStudyPanel({ project, index, total, nextProject, onN
           <Section title="Stack">
             <p className="text-ink-2">{project.techUsed.join(", ")}</p>
           </Section>
-          {project.site_URL && (
-            <Section title="Live">
-              <a href={project.site_URL} target="_blank" rel="noopener noreferrer" className="link-line justify-self-start">
-                {project.site_URL.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} ↗
-              </a>
-            </Section>
-          )}
         </div>
 
         <button
