@@ -15,6 +15,7 @@
     --accent-ink: 29 20 8;
     --gutter: clamp(16px, 2.8vw, 40px);
     --content-max: 1360px;
+    --inset: max(var(--gutter), calc((100vw - var(--content-max)) / 2));
     color-scheme: dark;
   }
 
@@ -62,6 +63,161 @@
   .text-link {
     @apply underline decoration-ink/40 underline-offset-4 transition-colors hover:decoration-accent;
   }
+}
+
+/* Project mosaic: full-bleed colour, content on the page's own margins. */
+.tile {
+  padding-inline: var(--inset);
+  background: var(--tile);
+  color: var(--tile-ink);
+}
+.tile :focus-visible {
+  outline-color: var(--tile-ink);
+}
+@media (min-width: 1024px) {
+  .tile-row {
+    display: grid;
+    grid-template-columns: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--split)) minmax(0, 1fr);
+  }
+  .tile-row > .tile:first-child {
+    padding-right: var(--gutter);
+  }
+  .tile-row > .tile:last-child {
+    padding-left: var(--gutter);
+  }
+}
+
+/* VFX AI: a bright window over a dimmed shot. */
+.reframe-window {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: calc(var(--frame-w) * var(--frame-scale, 0.5));
+  height: calc(var(--frame-h) * var(--frame-scale, 0.5));
+  transform: translate(-50%, -50%);
+  outline: 3px solid rgb(var(--accent));
+  box-shadow: 0 0 0 200vmax rgb(var(--paper) / 0.74);
+  transition: width 0.8s cubic-bezier(.6,0,.1,1), height 0.8s cubic-bezier(.6,0,.1,1);
+}
+@media (min-width: 1024px) {
+  .reframe-window {
+    --frame-scale: 1;
+    top: 42%;
+    left: 63%;
+  }
+}
+
+/* Halftone: averaging photo and dots, then crushing the contrast, leaves ink. */
+.halftone {
+  background: #fff;
+  filter: contrast(14);
+  mix-blend-mode: multiply;
+}
+.halftone-photo {
+  background-position: 62% 30%;
+  background-size: max(150%, 540px) auto;
+  filter: grayscale(1) contrast(1.9) brightness(0.88);
+}
+.halftone-dots {
+  opacity: 0.5;
+  background-image: radial-gradient(circle closest-side, #000, #fff);
+}
+
+/* Upframe: the slider covers the picture, so only its handle shows. */
+.compare {
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.compare::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+}
+.compare::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+}
+
+.schema {
+  font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+.resume-line {
+  transition: transform 0.6s cubic-bezier(.6,0,.1,1);
+}
+
+/* A highlighter that sweeps across the words. */
+.marker,
+.cited {
+  background: linear-gradient(var(--marker, #FFE2A8), var(--marker, #FFE2A8)) 0 0 / 0 100% no-repeat;
+}
+.marker {
+  transition: background-size 0.5s cubic-bezier(.4,0,.2,1) 0.35s;
+}
+.marker.is-marked {
+  background-size: 100% 100%;
+}
+.marker-green {
+  --marker: #BFD3C0;
+  transition-delay: 0s;
+}
+.cited {
+  --marker: #FFD98F;
+  background-size: 100% 100%;
+  animation: cited 0.9s cubic-bezier(.4,0,.2,1);
+}
+.answer-in {
+  animation: answer-in 0.4s;
+}
+
+/* GraniteStack: a field opens when its column is on. */
+.field {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-28px);
+  transition: grid-template-rows 0.45s cubic-bezier(.3,.7,.2,1), opacity 0.35s, transform 0.45s cubic-bezier(.3,.7,.2,1), visibility 0.45s;
+}
+.field.is-on {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* NyayaSetu: the line that strikes out the invented section. */
+.struck {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 55% / 100% 2px no-repeat;
+}
+.is-checked .struck {
+  animation: strike 0.5s 0.9s both;
+}
+.is-checked .verdict {
+  animation: answer-in 0.4s 1.4s both;
+}
+.chart-draw {
+  animation: chart-draw 1.1s cubic-bezier(.4,0,.2,1);
+}
+@keyframes cited {
+  from { background-size: 0 100%; }
+}
+@keyframes strike {
+  from { background-size: 0 2px; }
+}
+@keyframes answer-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes chart-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 /* Scroll reveal (toggled by <Reveal />) */
