@@ -94,7 +94,12 @@ export default class FilmPlayer {
     });
     resize.observe(picture);
     const visibility = new IntersectionObserver((entries) => {
-      this.visible = entries[entries.length - 1].isIntersecting;
+      const { isIntersecting } = entries[entries.length - 1];
+      if (isIntersecting === this.visible) return;
+      this.visible = isIntersecting;
+      // Nothing is drawn off screen, but the day goes on: catch up on the way back.
+      if (isIntersecting) this.advance((performance.now() - this.leftAt) / 1000);
+      else this.leftAt = performance.now();
       this.wake();
     });
     visibility.observe(picture);
@@ -181,7 +186,7 @@ export default class FilmPlayer {
     }
   }
 
-  // Scrolling moves the sun. At either end of the day the page takes over again.
+  // Scrolling moves the sun without stopping the film. At either end of the day the page takes over again.
   onWheel = (event) => {
     if (event.ctrlKey || window.scrollY > 1) return;
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -190,8 +195,10 @@ export default class FilmPlayer {
     if ((pixels > 0 && atEnd) || (pixels < 0 && this.time <= 0)) return;
     event.preventDefault();
     event.stopPropagation();
-    this.pause();
+    const { ended } = this.snapshot;
     this.seek(this.time + pixels * WHEEL_SECONDS_PER_PIXEL);
+    // Scrolling back out of the finished night plays on from there.
+    if (ended && !this.reducedMotion?.matches) this.update({ playing: true });
   };
 
   // A click plays or pauses; a drag moves the sun.
@@ -207,7 +214,11 @@ export default class FilmPlayer {
     this.pointer.y = ((event.clientY - box.top) / box.height) * 2 - 1;
     if (this.drag && !this.drag.moving) {
       const { x, y } = this.drag;
-      if (Math.hypot(event.clientX - x, event.clientY - y) > DRAG_PIXELS) {
+      const across = Math.abs(event.clientX - x);
+      const along = Math.abs(event.clientY - y);
+      // An upright swipe is someone scrolling the page.
+      const scrolling = event.pointerType === "touch" && along >= across;
+      if (!scrolling && Math.hypot(across, along) > DRAG_PIXELS) {
         this.drag = { ...this.drag, x: event.clientX, time: this.time, moving: true };
         this.flight = null;
         this.picture.classList.add("is-dragging");
@@ -247,18 +258,9 @@ export default class FilmPlayer {
     this.frameRequest = requestAnimationFrame(this.tick);
   }
 
-  tick = (now) => {
-    this.frameRequest = 0;
-    if (!this.visible) return;
-    if (this.lastFrame && now - this.lastFrame < MIN_FRAME_MS) {
-      this.frameRequest = requestAnimationFrame(this.tick);
-      return;
-    }
-    if (this.lastFrame) this.watchSpeed(now - this.lastFrame);
-    const seconds = this.lastFrame ? Math.min(0.25, (now - this.lastFrame) / 1000) : 0;
-    this.lastFrame = now;
-
-    const { playing, rate, cut, mono, sceneId } = this.snapshot;
+  /** Moves the film on, whether or not anyone is watching. */
+  advance(seconds) {
+    const { playing, rate, cut } = this.snapshot;
     if (playing) {
       const end = totalOf(cut) - 0.01;
       this.time = clamp(this.time + seconds * rate, 0, end);
@@ -270,6 +272,22 @@ export default class FilmPlayer {
     const drifting = this.snapshot.ended && !this.reducedMotion?.matches;
     if (drifting) this.held += seconds;
     if (playing || drifting) this.clock += seconds;
+  }
+
+  tick = (now) => {
+    this.frameRequest = 0;
+    if (!this.visible) return;
+    if (this.lastFrame && now - this.lastFrame < MIN_FRAME_MS) {
+      this.frameRequest = requestAnimationFrame(this.tick);
+      return;
+    }
+    if (this.lastFrame) this.watchSpeed(now - this.lastFrame);
+    const seconds = this.lastFrame ? Math.min(0.25, (now - this.lastFrame) / 1000) : 0;
+    this.lastFrame = now;
+
+    const { mono, sceneId } = this.snapshot;
+    this.advance(seconds);
+    const drifting = this.snapshot.ended && !this.reducedMotion?.matches;
 
     if (this.flight) {
       this.flight.progress += seconds / FLIGHT_SECONDS;
