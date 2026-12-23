@@ -5,6 +5,7 @@ import { clamp, easeInOut, easeOut, mix, smooth } from "./math";
 import { EFFECT, titleLines } from "./scenes";
 import { LOOKOUT_PEAK, loadLookout, lookoutAt } from "./lookout";
 import { reframe } from "./reframe";
+import { NOISE_SIZE, createNoise } from "./noise";
 
 const VERTEX_SOURCE = `
 attribute vec2 a;
@@ -160,6 +161,7 @@ export default class DaylightRenderer {
     this.setTexture("La", 4, new Uint8Array([0, 0, 0, 255]));
     this.labelKey = "";
     this.setTexture("Pe", 5, this.lookout ?? new Uint8Array([0, 0, 0, 255]));
+    this.setTexture("No", 6, createNoise(), { size: NOISE_SIZE, filter: gl.NEAREST });
     if (this.terrain) this.uploadTerrain();
     this.titleKey = "";
   }
@@ -176,8 +178,8 @@ export default class DaylightRenderer {
     if (this.uniforms[name]) gl[`uniform${values.length}f`](this.uniforms[name], ...values);
   }
 
-  /** `source` is an image, or four bytes for a single flat pixel. */
-  setTexture(name, unit, source) {
+  /** `source` is an image, or the bytes of a square `size` pixels wide. */
+  setTexture(name, unit, source, { size = 1, filter = this.gl.LINEAR } = {}) {
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE0 + unit);
     if (!this.textures[name]) {
@@ -185,13 +187,13 @@ export default class DaylightRenderer {
       gl.bindTexture(gl.TEXTURE_2D, this.textures[name]);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
       gl.uniform1i(gl.getUniformLocation(this.program, name), unit);
     }
     gl.bindTexture(gl.TEXTURE_2D, this.textures[name]);
     if (source instanceof Uint8Array) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     } else {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     }

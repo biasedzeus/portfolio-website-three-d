@@ -3,19 +3,23 @@ precision highp float;varying vec2 v;
 // M: snow, rock tone, and where the terrain ends and the sky begins.
 // Pe: the person on the peak, 24 frames each of colour, facing and coverage. man: their box on screen. cell: frame column and row, and how visible they are.
 // La: the name of the current crop, lab pixels in size. fo: where an effect starts. amt: fades effects at a scene's edges.
-uniform sampler2D A,B,M,Ti,La,Pe;uniform vec4 man;uniform vec3 cell;uniform vec2 R,C,E,Pa,win0,win1,fo,lab;uniform float S,t,fx,k,gray,lt,amt;
-float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+// No: random numbers, see noise.js.
+uniform sampler2D A,B,M,Ti,La,Pe,No;uniform vec4 man;uniform vec3 cell;uniform vec2 R,C,E,Pa,win0,win1,fo,lab;uniform float S,t,fx,k,gray,lt,amt;
+// the random numbers at a whole-numbered point and its three neighbours
+vec4 corners(vec2 i){return texture2D(No,fract((i+.5)/256.));}
+float h2(vec2 i){return corners(i).r;}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 c=corners(i);return mix(mix(c.r,c.g,f.x),mix(c.b,c.a,f.x),f.y);}
 float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return r;}
+// the sky is at least this wide, so an upright screen still shows the curves of the clouds and northern lights
+float wide(){return max(R.x/R.y,1.);}
 // one possible star per cell; each layer's grid is turned, and stars sit anywhere in their cell
 vec3 stars(vec2 p,float cells,float turn,float size){
  float cs=cos(turn),sn=sin(turn);vec2 g=mat2(cs,sn,-sn,cs)*((p-.5)*vec2(R.x/R.y,1.))*cells+200.,id=floor(g);
- float r=hs(id),big=hs(id+31.7);big*=big*big;vec2 at=vec2(hs(id+11.3),hs(id+57.1))*.84+.08;
+ float r=h2(id),big=h2(id+vec2(31.,87.));big*=big*big;vec2 at=vec2(h2(id+vec2(113.,19.)),h2(id+vec2(57.,141.)))*.84+.08;
  float px=length(g-id-at)/cells*900.;
- return step(.68,r)*smoothstep(.75+1.15*big,.2,px/size*.8)*(.22+.78*big)*(.75+.25*sin(t*2.+r*900.))*mix(vec3(1.,.88,.74),vec3(.80,.89,1.),hs(id+3.9));}
+ return step(.68,r)*smoothstep(.75+1.15*big,.2,px/size*.8)*(.22+.78*big)*(.75+.25*sin(t*2.+r*900.))*mix(vec3(1.,.88,.74),vec3(.80,.89,1.),h2(id+vec2(71.,53.)));}
 vec3 aurora(vec2 p){
- float asp=R.x/R.y;vec2 q=vec2((p.x-.5)*asp,p.y);vec3 c=vec3(0.);
+ vec2 q=vec2((p.x-.5)*wide(),p.y);vec3 c=vec3(0.);
  for(int i=0;i<3;i++){float f=float(i);float w=q.x*(1.15+f*.35)+f*5.3;
   float fold=(vn(vec2(w*1.5+t*.10,f*7.+t*.05))-.5)*.34+(vn(vec2(w*4.2-t*.13,f*3.+t*.07))-.5)*.09;
   float hem=.47-f*.085+fold+q.x*(.07-f*.05);float h=hem-p.y;
@@ -41,7 +45,7 @@ vec3 scene(vec2 p,float s,float fog,out float sky){
  float yy=clamp(p.y/.62,0.,1.);col=mix(zen,hz,pow(yy,mix(1.7,2.1,day)));
  float gl=(exp(-ds*2.4)*.55+exp(-ds*9.)*.6)*up;col+=sunc*gl*mix(.95,.55,day);
  // clouds are stretched by perspective and lit from the sun's side
- vec2 cp=vec2((p.x-.5)*R.x/R.y,1.)/(.70-min(p.y,.62)+.04);cp=cp*vec2(.55,.62)+vec2(t*.035+s*2.2+C.x*1.1,s*.8);
+ vec2 cp=vec2((p.x-.5)*wide(),1.)/(.70-min(p.y,.62)+.04);cp=cp*vec2(.55,.62)+vec2(t*.035+s*2.2+C.x*1.1,s*.8);
  vec2 cw=cp*1.5+(vec2(vn(cp*2.3),vn(cp*2.3+7.))-.5)*.7;float fine=fb(cp*vec2(7.,9.)+cw);
  float c1=fb(cw)+(fine-.48)*.20,cd=smoothstep(.50,.74,c1),c2=fb(cw+normalize(sp-p+.001)*.14)+(fine-.48)*.10;
  vec3 cc=mix(hz*.62+zen*.25,sunc*1.12+.05,clamp((c1-c2)*3.2+.42+gl*.5,0.,1.))*mix(1.,.20,night);
@@ -112,6 +116,6 @@ void main(){
  // finish: exposure, print grain, and a darker foreground for the words
  c=c/(1.+max(max(c.r,c.g),c.b)*.16)*1.12;c=pow(max(c,0.),vec3(.80));
  float lo=smoothstep(.56,.90,v.y);c*=1.-.78*lo;float cs=length((v-vec2(.13,.76))*vec2(min(1.,R.x/R.y*.8),1.45));c=mix(c,c*vec3(.26,.28,.32),smoothstep(.50,.10,cs)*.92);if(R.x<R.y)c*=1.-.66*smoothstep(.40,.60,v.y);c*=1.-.24*smoothstep(.16,.0,v.y);
- c+=(h2(v*R+fract(t)*61.)-.5)*.016;
+ c+=(h2(floor(gl_FragCoord.xy)+floor(fract(t*vec2(11.3,17.9))*256.))-.5)*.016;
  c=mix(c,vec3(dot(c,vec3(.32,.56,.12)))*1.04,gray);c*=lt;
  gl_FragColor=vec4(c,1.);}
