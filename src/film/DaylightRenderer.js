@@ -236,7 +236,8 @@ export default class DaylightRenderer {
     });
 
     const highest = textHeight + 84;
-    let y = this.height * 0.62;
+    // On a phone the words below take up more than half the picture.
+    let y = this.height * (aspect < 0.7 ? 0.41 : 0.62);
     for (; y > highest; y -= 4) {
       const hidden = skyline.map((s) => clamp((y - s) / textHeight));
       const average = hidden.reduce((a, b) => a + b, 0) / samples;
