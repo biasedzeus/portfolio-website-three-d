@@ -1,4 +1,14 @@
-// `features` doubles as the "What I built" list in the case-study panel.
+import vfxai from "../assets/shots/vfxai.webp";
+import nyayasetu from "../assets/shots/nyayasetu.webp";
+import lumen from "../assets/shots/lumen.webp";
+import kestrel from "../assets/shots/kestrel.webp";
+import halftone from "../assets/shots/halftone.webp";
+import upframe from "../assets/shots/upframe.webp";
+import granitestack from "../assets/shots/granitestack.webp";
+import gethired from "../assets/shots/gethired.webp";
+
+// Order here is the order of the film. `highlights` are its short notes; `features`
+// and `note` appear in the project list below it. `ai` marks "Only the AI work".
 export const portfolioProjects = [
   {
     id: "vfxai",
@@ -10,6 +20,13 @@ export const portfolioProjects = [
     role: "Senior Software Engineer",
     dates: "Jan 2025 to present",
     site_URL: "https://www.vfxai.com/",
+    ai: true,
+    shot: { src: vfxai, width: 960, height: 509 },
+    highlights: [
+      "Led 6 engineers on the frontend architecture",
+      "Rich-text editor core on ProseMirror and Tiptap",
+      "Chat editing, where prompts become timeline operations",
+    ],
     features: [
       "Led a team of 6 engineers to architect the frontend platform and rich-text editing engine",
       "Built core rich-text editor components from the ground up on ProseMirror and Tiptap",
@@ -29,6 +46,13 @@ export const portfolioProjects = [
     role: "Design & engineering",
     dates: "2026",
     site_URL: "https://biasedzeus-nyayasetu.netlify.app/",
+    ai: true,
+    shot: { src: nyayasetu, width: 960, height: 600 },
+    highlights: [
+      "Search over 35 official Acts plus practical guides",
+      "Checks that drop invented section numbers",
+      "Scanned papers read by a vision model",
+    ],
     features: [
       "Retrieval over 35 official Acts plus practical guides, fused keyword and stemmed search in Postgres",
       "A fast model re-picks the best sections from a 30-piece shortlist before each answer",
@@ -48,6 +72,13 @@ export const portfolioProjects = [
     role: "Design & engineering",
     dates: "2026",
     site_URL: "https://biasedzeus-ai-docs-assistant.netlify.app/",
+    ai: true,
+    shot: { src: lumen, width: 960, height: 600 },
+    highlights: [
+      "Upload PDFs, notes and Markdown, then ask in plain language",
+      "Streamed answers that cite the exact passage",
+      "Retrieval in Postgres, with no separate vector store",
+    ],
     features: [
       "Document ingestion that chunks pages into passages for retrieval",
       "Postgres full-text search ranks passages by coverage before each answer",
@@ -67,6 +98,12 @@ export const portfolioProjects = [
     role: "Design & engineering",
     dates: "2026",
     site_URL: "https://biasedzeus-saas-admin-dashboard.netlify.app/",
+    shot: { src: kestrel, width: 960, height: 371 },
+    highlights: [
+      "Revenue and orders compared period over period",
+      "Searchable tables for orders, customers and products",
+      "Admin and member roles, with CSV export",
+    ],
     features: [
       "Revenue and order analytics with period-over-period comparisons",
       "Searchable, sortable data tables for orders, customers and products",
@@ -82,18 +119,24 @@ export const portfolioProjects = [
     category: "E-commerce store",
     summary: "A print shop for generative art, with Stripe checkout.",
     description:
-      "A full stack store for generative art prints: a NestJS API and a Next.js storefront with guest carts, an admin area and Stripe Checkout.",
+      "A full stack store for generative art prints, with guest carts, an admin area and Stripe Checkout. The storefront and its REST API run in one Next.js app.",
     role: "Design & engineering",
     dates: "2026",
     site_URL: "https://biasedzeus-ecommerce-store.netlify.app/",
+    shot: { src: halftone, width: 960, height: 600 },
+    highlights: [
+      "Every product image is art rendered from a seed",
+      "Guest carts, an admin area and order management",
+      "Stripe webhooks that never fulfil an order twice",
+    ],
     features: [
-      "NestJS API with JWT auth and an OpenAPI reference",
+      "REST API inside Next.js, with sessions kept in an HTTP-only cookie",
       "Guest carts, an admin area and order management",
       "Stripe Checkout with signed, idempotent webhooks",
       "Every product image is generative SVG art rendered from a seed",
     ],
     note: "Each Stripe event ID is recorded as it is processed, so a retried webhook can never fulfil an order twice.",
-    techUsed: ["NestJS", "Next.js", "TypeScript", "Stripe", "Prisma", "PostgreSQL"],
+    techUsed: ["Next.js", "TypeScript", "Stripe", "Prisma", "PostgreSQL"],
   },
   {
     id: "upframe",
@@ -105,6 +148,12 @@ export const portfolioProjects = [
     role: "Design & engineering",
     dates: "2026",
     site_URL: "https://upscalerr.netlify.app/",
+    shot: { src: upframe, width: 960, height: 600 },
+    highlights: [
+      "Up to 4× sharper and 2× smoother, in the browser",
+      "Decode and encode in a worker, streamed to disk",
+      "No server: the video never leaves the device",
+    ],
     features: [
       "Real-ESRGAN upscaling and RIFE frame interpolation on WebGPU through ONNX Runtime Web",
       "WebCodecs decode and hardware encode in a Web Worker, streamed to disk as MP4",
@@ -124,6 +173,12 @@ export const portfolioProjects = [
     role: "Software Engineer",
     dates: "Oct 2022 to Jan 2025",
     site_URL: "https://www.granitestack.com/",
+    shot: { src: granitestack, width: 960, height: 412 },
+    highlights: [
+      "A form engine that turns SQL schemas into validated React forms",
+      "Node workspaces mapping databases and business logic",
+      "Work that helped win 3 new clients",
+    ],
     features: [
       "Dynamic form rendering engine converting SQL schemas into fully validated React forms",
       "ReactFlow node workspaces mapping database structures and business logic",
@@ -143,6 +198,13 @@ export const portfolioProjects = [
     role: "Design & engineering",
     dates: "In development",
     site_URL: "https://get-hired-next.vercel.app/",
+    ai: true,
+    shot: { src: gethired, width: 960, height: 600 },
+    highlights: [
+      "PDF parsing with structure-aware editing",
+      "Job matching with the gaps highlighted",
+      "Suggestions anchored to the line they change",
+    ],
     features: [
       "Real-time PDF parsing with structure-aware editing",
       "Job-description matching with highlighted gaps",

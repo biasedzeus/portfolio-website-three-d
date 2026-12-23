@@ -7,23 +7,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Theme tokens (light by default, see src/index.css)
+        // Theme tokens (see src/index.css)
         "paper": "rgb(var(--paper) / <alpha-value>)",
         "paper-2": "rgb(var(--paper-2) / <alpha-value>)",
         "ink": "rgb(var(--ink) / <alpha-value>)",
         "ink-2": "rgb(var(--ink-2) / <alpha-value>)",
         "mute": "rgb(var(--mute) / <alpha-value>)",
         "line": "rgb(var(--ink) / 0.12)",
-        "band": "rgb(var(--band) / <alpha-value>)",
-        "band-ink": "rgb(var(--band-ink) / <alpha-value>)",
-        "band-mute": "rgb(var(--band-mute) / <alpha-value>)",
-        "band-line": "rgb(var(--band-ink) / 0.12)",
         "accent": "rgb(var(--accent) / <alpha-value>)",
         "outline-variant": "#2c2c2e",
         "outline": "rgb(var(--mute) / <alpha-value>)",
         "surface-container-highest": "#1c1b22",
         "surface-dim": "#050507",
         "primary-fixed": "#ffffff",
+        "accent-ink": "rgb(var(--accent-ink) / <alpha-value>)",
         "on-surface-variant": "rgb(var(--ink-2) / <alpha-value>)",
         "secondary-container": "#232228",
         "on-primary-fixed": "#000000",
@@ -90,13 +87,10 @@ export default {
         "container-max": "1200px"
       },
       fontFamily: {
-        // Display: Archivo (variable width + weight). Body: Geist. Labels: Geist Mono.
-        "display": ["Archivo", "system-ui", "sans-serif"],
-        "sans": ["Geist", "system-ui", "sans-serif"],
-        "mono": ["Geist Mono", "ui-monospace", "monospace"],
+        "sans": ["Archivo", "system-ui", "sans-serif"],
         // Legacy keys still used by the resume page
         "serif": ["Archivo", "system-ui", "sans-serif"],
-        "body": ["Geist", "system-ui", "sans-serif"],
+        "mono": ["Archivo", "system-ui", "sans-serif"],
       },
       fontSize: {
         "headline-lg": ["56px", { "lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "800" }],
