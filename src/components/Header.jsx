@@ -12,8 +12,8 @@ export default function Header() {
       <a href="/" onClick={goTo("#top")} className="pointer-events-auto flex min-h-[44px] items-center">
         Bhanu Singh
       </a>
-      <nav aria-label="Main" className="pointer-events-auto mr-[146px] sm:mr-[158px]">
-        {/* The contact button sits in the corner. Phones only have room for the resume beside it. */}
+      <nav aria-label="Main" className="pointer-events-auto mr-[146px] sm:mr-[204px]">
+        {/* The music and contact buttons sit in the corner. Phones only have room for the resume beside it. */}
         <ul className="flex gap-4 sm:gap-6">
           {NAV_LINKS.map((link) => (
             <li key={link.hash} className="hidden sm:block">

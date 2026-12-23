@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EMAIL } from "../../data/profile";
 import FilmPlayer from "../../film/FilmPlayer";
 import { describeScene, durationOf } from "../../film/scenes";
+import soundtrack from "../../lib/soundtrack";
 import "./film.css";
 
 const DIRECTIONS = [
@@ -106,6 +107,7 @@ function DirectionForm({ onSubmit }) {
 export default function Film() {
   const [player] = useState(() => new FilmPlayer());
   const film = useSyncExternalStore(player.subscribe, player.getSnapshot);
+  const musicBlocked = useSyncExternalStore(soundtrack.subscribe, soundtrack.isBlocked);
   const [openScene, setOpenScene] = useState(null);
   const [clicks, setClicks] = useState(0);
   const pictureRef = useRef(null);
@@ -154,6 +156,13 @@ export default function Film() {
             <div key={clicks} className="film-flash" aria-hidden="true">
               <PlayIcon playing={!playing} size={34} />
             </div>
+          )}
+          {/* Browsers stay silent until a first click, so ask for it. */}
+          {musicBlocked && sceneId === "open" && (
+            <button type="button" onClick={player.begin} className="film-begin button button-main gap-3">
+              <PlayIcon playing={false} size={18} />
+              Play with music
+            </button>
           )}
           <Caption sceneId={sceneId} open={detailsOpen} onToggle={toggleDetails} />
         </div>
