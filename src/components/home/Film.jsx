@@ -196,11 +196,11 @@ export default function Film() {
         <p aria-live="polite" className="min-h-[20px] text-[15px] font-medium leading-tight">
           {message || (
             <>
-              <span className="[@media(hover:none)]:hidden">
+              <span className="film-hint-mouse">
                 Click the mountains to play or pause. Drag the sky, scroll, or tell me how to cut it.
               </span>
               {/* On touch screens a swipe up scrolls the page, so only offer the drag. */}
-              <span className="hidden [@media(hover:none)]:inline">Tap to play or pause, drag to move the sun.</span>
+              <span className="film-hint-touch">Tap to play or pause, drag to move the sun.</span>
             </>
           )}
         </p>

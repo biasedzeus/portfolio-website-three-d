@@ -205,14 +205,28 @@
   pointer-events: none;
 }
 
+/* Phones and tablets keep the ready-made edits but not the typing. */
+.film-hint-touch {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .film-bar form,
+  .film-hint-mouse {
+    display: none;
+  }
+  .film-hint-touch {
+    display: inline;
+  }
+}
+
 @container (max-width: 760px) {
   .film-caption {
     left: 16px;
     right: 16px;
-    bottom: 212px;
+    bottom: 160px;
   }
   .film-caption.is-open::before {
-    inset: -70px -16px -212px;
+    inset: -70px -16px -160px;
     mask-image: linear-gradient(transparent, #000 70px);
     -webkit-mask-image: linear-gradient(transparent, #000 70px);
   }
@@ -226,14 +240,7 @@
     padding: 0 16px 14px;
   }
   .film-bar {
-    flex-wrap: wrap;
     gap: 8px;
-  }
-  .film-bar form {
-    flex: 1 1 calc(100% - 68px);
-  }
-  .film-chips {
-    flex: 1 1 100%;
   }
   .film-clip span {
     display: none;
