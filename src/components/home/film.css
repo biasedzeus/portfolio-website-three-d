@@ -143,11 +143,6 @@
   align-items: center;
   gap: 12px;
 }
-.film-bar form {
-  flex: 0 0 400px;
-  min-width: 0;
-}
-
 .film-chips {
   flex: 1 1 0;
   min-width: 0;
@@ -205,12 +200,10 @@
   pointer-events: none;
 }
 
-/* Phones and tablets keep the ready-made edits but not the typing. */
 .film-hint-touch {
   display: none;
 }
-@media (pointer: coarse), (max-width: 760px) {
-  .film-bar form,
+@media (pointer: coarse) {
   .film-hint-mouse {
     display: none;
   }

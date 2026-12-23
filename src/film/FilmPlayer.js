@@ -1,13 +1,12 @@
 import soundtrack from "../lib/soundtrack";
 import DaylightRenderer from "./DaylightRenderer";
 import { clamp } from "./math";
-import { direct } from "./director";
 import { FULL_CUT } from "./scenes";
 import { sceneAt, sunAt, totalOf } from "./timeline";
 
 const WHEEL_SECONDS_PER_PIXEL = 0.014;
-const MIN_FRAME_MS = 15; // 60 frames a second is plenty, even on a 120 Hz screen
-const SLOW_FRAME_MS = 27;
+const MIN_FRAME_MS = 9.2; // draws every refresh, or every second one on 120 Hz screens and faster
+const SLOW_FRAME_MS = 20;
 const FRAMES_TO_JUDGE = 40;
 const FLIGHT_SECONDS = 2;
 const DRAG_PIXELS = 6; // less than this is a click
@@ -23,6 +22,7 @@ export default class FilmPlayer {
     cut: FULL_CUT,
     sceneId: "open",
     playing: true,
+    ended: false, // resting on the last scene, with the camera still drifting
     rate: 1,
     mono: false,
     frame: "wide",
@@ -32,6 +32,7 @@ export default class FilmPlayer {
   listeners = new Set();
   time = 1.6;
   clock = 0;
+  held = 0; // seconds since the film ended
   mono = 0;
   pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   visible = true;
@@ -118,40 +119,66 @@ export default class FilmPlayer {
   }
 
   seek(time) {
+    if (this.snapshot.ended) {
+      this.flyFromHere();
+      this.update({ ended: false });
+    }
     this.time = clamp(time, 0, totalOf(this.snapshot.cut) - 0.01);
     this.wake();
   }
 
   /** Moves the playhead by hand, which stops playback. `progress` runs from 0 to 1. */
   scrub(progress) {
+    const { cut, ended } = this.snapshot;
+    const time = progress * totalOf(cut);
+    // Once the film is over, pressing its first clip plays it again.
+    if (ended && sceneAt(cut, time).id === cut[0]) {
+      this.begin();
+      return;
+    }
     this.flight = null;
     this.pause();
-    this.seek(progress * totalOf(this.snapshot.cut));
+    this.seek(time);
+  }
+
+  /** Lets the camera travel to the next shot from wherever it is now. */
+  flyFromHere() {
+    const { pose, sun } = this.renderer ?? {};
+    if (pose && !this.reducedMotion?.matches) this.flight = { pose, sun, progress: 0 };
   }
 
   pause() {
     if (this.snapshot.playing) this.update({ playing: false });
   }
 
-  toggle = () => this.update({ playing: !this.snapshot.playing });
+  toggle = () => {
+    const { playing, rate, cut } = this.snapshot;
+    if (!playing && rate > 0 && this.time >= totalOf(cut) - 0.02) this.rewind();
+    this.update({ playing: !playing });
+  };
+
+  rewind() {
+    this.seek(0);
+    this.flight = null; // the light dips instead
+  }
 
   /** From the sunrise, together with the music. */
   begin = () => {
-    this.flight = null;
-    this.seek(0);
+    this.rewind();
     if (!this.reducedMotion?.matches) this.update({ playing: true });
   };
 
-  /** Runs a typed direction such as "put Lumen first". */
-  direct(text) {
-    const edit = direct(text, { ...this.snapshot, time: this.time });
-    if (!edit) return;
-    const { time, ...patch } = edit;
-    // Fly to the new scene from wherever the camera is now.
-    const { pose, sun } = this.renderer ?? {};
-    if (time !== undefined && pose && !this.reducedMotion?.matches) this.flight = { pose, sun, progress: 0 };
-    this.update({ playing: !this.reducedMotion?.matches, ...patch });
-    if (time !== undefined) this.seek(time);
+  /** Makes one of the EDITS. */
+  apply(edit) {
+    const { time, ...patch } = edit.apply({ ...this.snapshot, time: this.time });
+    if (time !== undefined) this.flyFromHere();
+    // A change of look leaves a finished film where it is.
+    const resting = this.snapshot.ended && time === undefined && patch.rate === undefined;
+    if (resting) this.update(patch);
+    else {
+      this.update({ ...patch, playing: !this.reducedMotion?.matches });
+      this.seek(time ?? this.time);
+    }
   }
 
   // Scrolling moves the sun. At either end of the day the page takes over again.
@@ -196,7 +223,7 @@ export default class FilmPlayer {
 
   onPointerUp = () => {
     // The first click only starts the music, or it would stop the film at the same moment.
-    if (this.drag && !this.drag.moving && !this.drag.startsMusic) {
+    if (this.drag && !this.drag.moving && !this.drag.startsMusic && !this.snapshot.ended) {
       this.toggle();
       this.onClickToggle?.();
     }
@@ -233,10 +260,16 @@ export default class FilmPlayer {
 
     const { playing, rate, cut, mono, sceneId } = this.snapshot;
     if (playing) {
-      const total = totalOf(cut);
-      this.time = (this.time + seconds * rate + total) % total;
-      this.clock += seconds;
+      const end = totalOf(cut) - 0.01;
+      this.time = clamp(this.time + seconds * rate, 0, end);
+      if (rate > 0 && this.time === end) {
+        this.held = 0;
+        this.update({ playing: false, ended: true });
+      } else if (rate < 0 && this.time === 0) this.update({ playing: false, rate: 1 });
     }
+    const drifting = this.snapshot.ended && !this.reducedMotion?.matches;
+    if (drifting) this.held += seconds;
+    if (playing || drifting) this.clock += seconds;
 
     if (this.flight) {
       this.flight.progress += seconds / FLIGHT_SECONDS;
@@ -257,19 +290,26 @@ export default class FilmPlayer {
     const settling =
       Math.abs(targetX - pointer.easedX) + Math.abs(targetY - pointer.easedY) + Math.abs(targetMono - this.mono) >
       0.004;
-    if (playing || settling || this.flight) this.frameRequest = requestAnimationFrame(this.tick);
+    if (this.snapshot.playing || drifting || settling || this.flight) {
+      this.frameRequest ||= requestAnimationFrame(this.tick);
+    }
     if (scene.id !== sceneId) this.update({ sceneId: scene.id });
   };
 
   /** Lowers the picture's resolution when frames keep arriving late. */
   watchSpeed(ms) {
-    if (ms > 120) return; // a background tab, not a slow one
+    if (ms > 120 || this.keepQuality) return; // a background tab, not a slow one
     this.speed ??= { frames: 0, total: 0 };
     this.speed.frames += 1;
     this.speed.total += ms;
     if (this.speed.frames < FRAMES_TO_JUDGE) return;
-    if (this.speed.total / this.speed.frames > SLOW_FRAME_MS) this.renderer?.lowerQuality();
+    const average = this.speed.total / this.speed.frames;
     this.speed = null;
+    if (average <= SLOW_FRAME_MS) return;
+    // If a softer picture was no faster, something else sets the pace.
+    if (average > this.slowAverage * 0.92) this.keepQuality = true;
+    else this.renderer?.lowerQuality();
+    this.slowAverage = average;
   }
 
   paint() {
@@ -280,6 +320,7 @@ export default class FilmPlayer {
       scene,
       sun: sunAt(cut, this.time),
       clock: this.clock,
+      held: this.snapshot.ended ? this.held : 0,
       mono: this.mono,
       pointerX: this.pointer.easedX,
       pointerY: this.pointer.easedY,

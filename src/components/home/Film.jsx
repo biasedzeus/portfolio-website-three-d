@@ -1,20 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EMAIL } from "../../data/profile";
 import FilmPlayer from "../../film/FilmPlayer";
+import { EDITS } from "../../film/director";
 import { describeScene, durationOf } from "../../film/scenes";
 import soundtrack from "../../lib/soundtrack";
 import "./film.css";
 
-const DIRECTIONS = [
-  "Only the AI work",
-  "Put Lumen first",
-  "Golden hour",
-  "Northern lights",
-  "Make it vertical",
-  "Black and white",
-  "Play it backwards",
-  "Original cut",
-];
 const SCRUB_STEPS = 1000;
 const PLAY_ICON = "M4 1.5l14 8.5-14 8.5z";
 const PAUSE_ICON = "M4 2h4v16H4zM12 2h4v16h-4z";
@@ -74,35 +65,6 @@ function Caption({ sceneId, open, onToggle }) {
   );
 }
 
-function DirectionForm({ onSubmit }) {
-  const [text, setText] = useState("");
-  return (
-    <form
-      className="flex rounded-lg bg-white p-[3px]"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit(text);
-        setText("");
-      }}
-    >
-      <label htmlFor="film-direction" className="sr-only">
-        Tell me how to edit this film
-      </label>
-      <input
-        id="film-direction"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder="Direct it: “put Lumen first”"
-        autoComplete="off"
-        className="min-w-0 flex-1 rounded-md bg-transparent px-3.5 font-medium text-[#14181F] placeholder:text-[#5B6270]"
-      />
-      <button type="submit" className="button button-main !min-h-[44px] shrink-0 !px-[18px]">
-        Cut it
-      </button>
-    </form>
-  );
-}
-
 /** The home page's opening: one day over a mountain valley, with a scene per project. */
 export default function Film() {
   const [player] = useState(() => new FilmPlayer());
@@ -129,7 +91,7 @@ export default function Film() {
     [player]
   );
 
-  const { cut, sceneId, playing, frame, message, supported } = film;
+  const { cut, sceneId, playing, ended, frame, message, supported } = film;
   const scene = describeScene(sceneId);
   const detailsOpen = openScene === sceneId;
 
@@ -137,9 +99,9 @@ export default function Film() {
     setOpenScene(detailsOpen ? null : sceneId);
     if (!detailsOpen) player.pause();
   };
-  const run = (text) => {
+  const run = (edit) => {
     setOpenScene(null);
-    player.direct(text);
+    player.apply(edit);
   };
 
   return (
@@ -178,31 +140,31 @@ export default function Film() {
           >
             <PlayIcon playing={playing} size={20} />
           </button>
-          <DirectionForm onSubmit={run} />
           <div className="film-chips">
-            {DIRECTIONS.map((label) => (
+            {EDITS.map((edit) => (
               <button
-                key={label}
+                key={edit.label}
                 type="button"
-                onClick={() => run(label)}
+                onClick={() => run(edit)}
                 className="button button-quiet !min-h-[44px] shrink-0 !px-4 text-[15px] !font-semibold"
               >
-                {label}
+                {edit.label}
               </button>
             ))}
           </div>
         </div>
 
         <p aria-live="polite" className="min-h-[20px] text-[15px] font-medium leading-tight">
-          {message || (
+          {ended && "Press play to watch the day again."}
+          {!ended && (message || (
             <>
               <span className="film-hint-mouse">
-                Click the mountains to play or pause. Drag the sky, scroll, or tell me how to cut it.
+                Click the mountains to play or pause. Drag the sky or scroll to move the sun.
               </span>
               {/* On touch screens a swipe up scrolls the page, so only offer the drag. */}
               <span className="film-hint-touch">Tap to play or pause, drag to move the sun.</span>
             </>
-          )}
+          ))}
         </p>
 
         <div className="film-track">
