@@ -64,6 +64,22 @@
   100% { opacity: 0; transform: scale(1.12); }
 }
 
+.film-begin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  white-space: nowrap;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.4);
+}
+@container (max-width: 760px) {
+  .film-begin {
+    top: 41%;
+  }
+}
+
 /* Where the picture meets the rest of the page. */
 .film::after {
   content: "";

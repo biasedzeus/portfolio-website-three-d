@@ -8,6 +8,12 @@ export const SOCIAL_LINKS = [
   { name: "AngelList", href: "https://angel.co/u/bhanu-pratap-singh-chauhan-2" },
 ];
 
+export const MUSIC = {
+  title: "Arpège",
+  artist: "Tony Anderson",
+  href: "https://www.youtube.com/watch?v=t3NxPL5paSA",
+};
+
 export const NAV_LINKS = [
   { name: "Projects", hash: "#work" },
   { name: "About", hash: "#about" },

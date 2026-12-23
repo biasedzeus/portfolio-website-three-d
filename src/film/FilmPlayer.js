@@ -1,3 +1,4 @@
+import soundtrack from "../lib/soundtrack";
 import DaylightRenderer from "./DaylightRenderer";
 import { clamp } from "./math";
 import { direct } from "./director";
@@ -134,6 +135,13 @@ export default class FilmPlayer {
 
   toggle = () => this.update({ playing: !this.snapshot.playing });
 
+  /** From the sunrise, together with the music. */
+  begin = () => {
+    this.flight = null;
+    this.seek(0);
+    if (!this.reducedMotion?.matches) this.update({ playing: true });
+  };
+
   /** Runs a typed direction such as "put Lumen first". */
   direct(text) {
     const edit = direct(text, { ...this.snapshot, time: this.time });
@@ -162,7 +170,7 @@ export default class FilmPlayer {
   // A click plays or pauses; a drag moves the sun.
   onPointerDown = (event) => {
     if (event.button !== 0 || event.target.closest("a, button")) return;
-    this.drag = { x: event.clientX, y: event.clientY, time: this.time, moving: false };
+    this.drag = { x: event.clientX, y: event.clientY, time: this.time, moving: false, startsMusic: soundtrack.isBlocked() };
     this.picture.setPointerCapture(event.pointerId);
   };
 
@@ -187,7 +195,8 @@ export default class FilmPlayer {
   };
 
   onPointerUp = () => {
-    if (this.drag && !this.drag.moving) {
+    // The first click only starts the music, or it would stop the film at the same moment.
+    if (this.drag && !this.drag.moving && !this.drag.startsMusic) {
       this.toggle();
       this.onClickToggle?.();
     }
