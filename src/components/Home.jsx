@@ -1,17 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useSmoothScroll } from "../lib/smoothScroll";
-import Hero from "./home/Hero";
-import Work from "./home/Work";
+import Film from "./home/Film";
+import Projects from "./home/Projects";
 import Engineering from "./home/Engineering";
 import About from "./home/About";
 import Contact from "./home/Contact";
-import ScrollThread from "./home/ScrollThread";
 
 export default function Home() {
   const { hash } = useLocation();
   const { scrollTo } = useSmoothScroll();
-  const mainRef = useRef(null);
 
   // Arriving from another route via "/#section": scroll once the page has painted.
   useEffect(() => {
@@ -21,10 +19,9 @@ export default function Home() {
   }, [hash, scrollTo]);
 
   return (
-    <main ref={mainRef} className="relative">
-      <ScrollThread containerRef={mainRef} />
-      <Hero />
-      <Work />
+    <main>
+      <Film />
+      <Projects />
       <Engineering />
       <About />
       <Contact />

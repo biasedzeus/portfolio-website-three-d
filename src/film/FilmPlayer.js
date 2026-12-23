@@ -1,0 +1,282 @@
+import DaylightRenderer from "./DaylightRenderer";
+import { clamp } from "./math";
+import { direct } from "./director";
+import { FULL_CUT } from "./scenes";
+import { sceneAt, sunAt, totalOf } from "./timeline";
+
+const WHEEL_SECONDS_PER_PIXEL = 0.014;
+const MIN_FRAME_MS = 15; // 60 frames a second is plenty, even on a 120 Hz screen
+const SLOW_FRAME_MS = 27;
+const FRAMES_TO_JUDGE = 40;
+const FLIGHT_SECONDS = 2;
+const DRAG_PIXELS = 6; // less than this is a click
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+/**
+ * Owns the playhead, the animation loop and the input on the picture.
+ * React reads `getSnapshot()`; anything that changes every frame goes through
+ * `onPlayhead` instead, so playing the film never re-renders the page.
+ */
+export default class FilmPlayer {
+  snapshot = {
+    cut: FULL_CUT,
+    sceneId: "open",
+    playing: true,
+    rate: 1,
+    mono: false,
+    frame: "wide",
+    message: "",
+    supported: true,
+  };
+  listeners = new Set();
+  time = 1.6;
+  clock = 0;
+  mono = 0;
+  pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
+  visible = true;
+
+  subscribe = (listener) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  getSnapshot = () => this.snapshot;
+
+  update(patch) {
+    this.snapshot = { ...this.snapshot, ...patch };
+    this.listeners.forEach((listener) => listener());
+    this.wake();
+  }
+
+  /** Connects the player to the page. Returns a function that disconnects it. */
+  attach({ picture, canvas, onPlayhead, onClickToggle }) {
+    this.onClickToggle = onClickToggle;
+    this.picture = picture;
+    this.onPlayhead = onPlayhead;
+    this.visible = true;
+    this.renderer = DaylightRenderer.create(canvas, () => this.wake());
+    if (!this.renderer) this.update({ supported: false });
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    this.reducedMotion = window.matchMedia(REDUCED_MOTION);
+    const applyMotionPreference = () => {
+      if (!this.reducedMotion.matches) return;
+      this.time = Math.max(this.time, 2.5);
+      this.update({ playing: false });
+    };
+    applyMotionPreference();
+    this.reducedMotion.addEventListener?.("change", applyMotionPreference, { signal });
+
+    picture.addEventListener("wheel", this.onWheel, { passive: false, signal });
+    picture.addEventListener("pointerdown", this.onPointerDown, { signal });
+    picture.addEventListener("pointermove", this.onPointerMove, { signal });
+    picture.addEventListener("pointerup", this.onPointerUp, { signal });
+    picture.addEventListener("pointercancel", this.onPointerEnd, { signal });
+    picture.addEventListener("pointerleave", this.onPointerLeave, { signal });
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault(), { signal });
+    canvas.addEventListener(
+      "webglcontextrestored",
+      () => {
+        this.renderer?.build();
+        this.wake();
+      },
+      { signal }
+    );
+
+    const resize = new ResizeObserver(() => {
+      this.renderer?.resize(picture.clientWidth, picture.clientHeight);
+      // Resizing clears the canvas, so repaint in the same frame.
+      this.paint();
+    });
+    resize.observe(picture);
+    const visibility = new IntersectionObserver((entries) => {
+      this.visible = entries[entries.length - 1].isIntersecting;
+      this.wake();
+    });
+    visibility.observe(picture);
+
+    const renderer = this.renderer;
+    document.fonts?.load("800 expanded 80px Archivo").then(() => {
+      if (!renderer || renderer.disposed) return;
+      renderer.titleKey = "";
+      this.wake();
+    }, () => {});
+    this.wake();
+
+    return () => {
+      controller.abort();
+      resize.disconnect();
+      visibility.disconnect();
+      cancelAnimationFrame(this.frameRequest);
+      this.frameRequest = 0;
+      this.renderer?.dispose();
+      this.renderer = null;
+    };
+  }
+
+  seek(time) {
+    this.time = clamp(time, 0, totalOf(this.snapshot.cut) - 0.01);
+    this.wake();
+  }
+
+  /** Moves the playhead by hand, which stops playback. `progress` runs from 0 to 1. */
+  scrub(progress) {
+    this.flight = null;
+    this.pause();
+    this.seek(progress * totalOf(this.snapshot.cut));
+  }
+
+  pause() {
+    if (this.snapshot.playing) this.update({ playing: false });
+  }
+
+  toggle = () => this.update({ playing: !this.snapshot.playing });
+
+  /** Runs a typed direction such as "put Lumen first". */
+  direct(text) {
+    const edit = direct(text, { ...this.snapshot, time: this.time });
+    if (!edit) return;
+    const { time, ...patch } = edit;
+    // Fly to the new scene from wherever the camera is now.
+    const { pose, sun } = this.renderer ?? {};
+    if (time !== undefined && pose && !this.reducedMotion?.matches) this.flight = { pose, sun, progress: 0 };
+    this.update({ playing: !this.reducedMotion?.matches, ...patch });
+    if (time !== undefined) this.seek(time);
+  }
+
+  // Scrolling moves the sun. At either end of the day the page takes over again.
+  onWheel = (event) => {
+    if (event.ctrlKey || window.scrollY > 1) return;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const pixels = event.deltaMode === 1 ? delta * 16 : delta;
+    const atEnd = this.time >= totalOf(this.snapshot.cut) - 0.02;
+    if ((pixels > 0 && atEnd) || (pixels < 0 && this.time <= 0)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.pause();
+    this.seek(this.time + pixels * WHEEL_SECONDS_PER_PIXEL);
+  };
+
+  // A click plays or pauses; a drag moves the sun.
+  onPointerDown = (event) => {
+    if (event.button !== 0 || event.target.closest("a, button")) return;
+    this.drag = { x: event.clientX, y: event.clientY, time: this.time, moving: false };
+    this.picture.setPointerCapture(event.pointerId);
+  };
+
+  onPointerMove = (event) => {
+    const box = this.picture.getBoundingClientRect();
+    this.pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
+    this.pointer.y = ((event.clientY - box.top) / box.height) * 2 - 1;
+    if (this.drag && !this.drag.moving) {
+      const { x, y } = this.drag;
+      if (Math.hypot(event.clientX - x, event.clientY - y) > DRAG_PIXELS) {
+        this.drag = { ...this.drag, x: event.clientX, time: this.time, moving: true };
+        this.flight = null;
+        this.picture.classList.add("is-dragging");
+        this.pause();
+      }
+    }
+    if (this.drag?.moving) {
+      const moved = (event.clientX - this.drag.x) / box.width;
+      this.seek(this.drag.time + moved * totalOf(this.snapshot.cut));
+    }
+    this.wake();
+  };
+
+  onPointerUp = () => {
+    if (this.drag && !this.drag.moving) {
+      this.toggle();
+      this.onClickToggle?.();
+    }
+    this.onPointerEnd();
+  };
+
+  onPointerEnd = () => {
+    this.drag = null;
+    this.picture.classList.remove("is-dragging");
+  };
+
+  onPointerLeave = () => {
+    this.pointer.x = 0;
+    this.pointer.y = 0;
+    this.wake();
+  };
+
+  wake() {
+    if (this.frameRequest || !this.visible || !this.picture) return;
+    this.lastFrame = 0;
+    this.frameRequest = requestAnimationFrame(this.tick);
+  }
+
+  tick = (now) => {
+    this.frameRequest = 0;
+    if (!this.visible) return;
+    if (this.lastFrame && now - this.lastFrame < MIN_FRAME_MS) {
+      this.frameRequest = requestAnimationFrame(this.tick);
+      return;
+    }
+    if (this.lastFrame) this.watchSpeed(now - this.lastFrame);
+    const seconds = this.lastFrame ? Math.min(0.25, (now - this.lastFrame) / 1000) : 0;
+    this.lastFrame = now;
+
+    const { playing, rate, cut, mono, sceneId } = this.snapshot;
+    if (playing) {
+      const total = totalOf(cut);
+      this.time = (this.time + seconds * rate + total) % total;
+      this.clock += seconds;
+    }
+
+    if (this.flight) {
+      this.flight.progress += seconds / FLIGHT_SECONDS;
+      if (this.flight.progress >= 1) this.flight = null;
+    }
+
+    const ease = 1 - Math.exp(-seconds * 5);
+    const { pointer } = this;
+    const still = this.reducedMotion?.matches;
+    const targetX = still ? 0 : pointer.x;
+    const targetY = still ? 0 : pointer.y;
+    const targetMono = mono ? 1 : 0;
+    pointer.easedX += (targetX - pointer.easedX) * ease;
+    pointer.easedY += (targetY - pointer.easedY) * ease;
+    this.mono = still ? targetMono : this.mono + (targetMono - this.mono) * ease;
+
+    const scene = this.paint();
+    const settling =
+      Math.abs(targetX - pointer.easedX) + Math.abs(targetY - pointer.easedY) + Math.abs(targetMono - this.mono) >
+      0.004;
+    if (playing || settling || this.flight) this.frameRequest = requestAnimationFrame(this.tick);
+    if (scene.id !== sceneId) this.update({ sceneId: scene.id });
+  };
+
+  /** Lowers the picture's resolution when frames keep arriving late. */
+  watchSpeed(ms) {
+    if (ms > 120) return; // a background tab, not a slow one
+    this.speed ??= { frames: 0, total: 0 };
+    this.speed.frames += 1;
+    this.speed.total += ms;
+    if (this.speed.frames < FRAMES_TO_JUDGE) return;
+    if (this.speed.total / this.speed.frames > SLOW_FRAME_MS) this.renderer?.lowerQuality();
+    this.speed = null;
+  }
+
+  paint() {
+    const { cut } = this.snapshot;
+    const scene = sceneAt(cut, this.time);
+    this.onPlayhead?.(this.time / totalOf(cut));
+    this.renderer?.draw({
+      scene,
+      sun: sunAt(cut, this.time),
+      clock: this.clock,
+      mono: this.mono,
+      pointerX: this.pointer.easedX,
+      pointerY: this.pointer.easedY,
+      still: this.reducedMotion?.matches,
+      flight: this.flight,
+    });
+    return scene;
+  }
+}

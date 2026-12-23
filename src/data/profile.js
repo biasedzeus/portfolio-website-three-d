@@ -9,17 +9,8 @@ export const SOCIAL_LINKS = [
 ];
 
 export const NAV_LINKS = [
-  { name: "Work", hash: "#work" },
-  { name: "Engineering", hash: "#engineering" },
+  { name: "Projects", hash: "#work" },
   { name: "About", hash: "#about" },
-  { name: "Contact", hash: "#contact" },
-];
-
-export const HERO_FACTS = [
-  { label: "Experience", value: "5+ years" },
-  { label: "Platforms shipped", value: "20+" },
-  { label: "Based in", value: "India, remote" },
-  { label: "Status", value: "Open to roles", available: true },
 ];
 
 export const ENGINEERING = [
