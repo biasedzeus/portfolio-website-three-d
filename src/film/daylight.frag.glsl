@@ -1,10 +1,11 @@
 precision highp float;varying vec2 v;
 // A: normal xy, distance. B: when the sun first and last reaches each point, ambient light.
 // M: snow, rock tone, and where the terrain ends and the sky begins.
-// Pe: the person on the peak, 24 frames each of colour, facing and coverage. man: their box on screen. cell: frame column and row, and how visible they are.
+// Su: a sharper view of the mountain VFX AI reframes around. Upper half: normal xy, terrain or sky. Lower half: snow, rock tone, ambient light.
+// top: the part of the valley it covers. topOn: how much of it to use. tip: the mountain's highest point, in the valley.
 // La: the name of the current crop, lab pixels in size. fo: where an effect starts. amt: fades effects at a scene's edges.
 // No: random numbers, see noise.js.
-uniform sampler2D A,B,M,Ti,La,Pe,No;uniform vec4 man;uniform vec3 cell;uniform vec2 R,C,E,Pa,win0,win1,fo,lab;uniform float S,t,fx,k,gray,lt,amt;
+uniform sampler2D A,B,M,Ti,La,No,Su;uniform vec4 top;uniform float topOn;uniform vec2 tip,R,C,E,Pa,win0,win1,fo,lab;uniform float S,t,fx,k,gray,lt,amt;
 // the random numbers at a whole-numbered point and its three neighbours
 vec4 corners(vec2 i){return texture2D(No,fract((i+.5)/256.));}
 float h2(vec2 i){return corners(i).r;}
@@ -34,7 +35,11 @@ vec2 sunp(float s){return vec2(mix(.05,.95,s),.60-.47*sin(3.14159*s));}
 vec3 scene(vec2 p,float s,float fog,out float sky){
  float el=sin(3.14159*s),day=smoothstep(.0,.55,el),night=smoothstep(.02,-.38,el);
  vec2 uv=C+(p-.5)*E;float d0=texture2D(A,uv).b;uv+=Pa*(1.-min(d0,.9)/.9)*.9;
- vec4 a=texture2D(A,uv),b=texture2D(B,uv),m=texture2D(M,uv);sky=1.-smoothstep(.12,.88,m.b);
+ vec4 a=texture2D(A,uv),b=texture2D(B,uv),m=texture2D(M,uv);
+ vec2 tp=(uv-top.xy)/top.zw,te=min(tp,1.-tp);
+ if(topOn>0.&&min(te.x,te.y)>.002){float near=topOn*smoothstep(.002,.07,min(te.x,te.y*1.5));vec3 s0=texture2D(Su,tp*vec2(1.,.5)).rgb,s1=texture2D(Su,tp*vec2(1.,.5)+vec2(0.,.5)).rgb;
+  a.rg=mix(a.rg,s0.rg,near);b.b=mix(b.b,s1.b,near);m.rgb=mix(m.rgb,vec3(s1.rg,s0.b),near);}
+ sky=1.-smoothstep(.12,.88,m.b);
  vec2 sp=sunp(s),q=(p-sp)*vec2(R.x/R.y,1.);float ds=length(q);
  vec3 zen=mix(mix(vec3(.17,.20,.42),vec3(.13,.36,.68),day),vec3(.012,.022,.062),night);
  vec3 hz=mix(mix(vec3(.98,.50,.24),vec3(.62,.80,.93),day),vec3(.055,.085,.19),night);
@@ -63,7 +68,8 @@ vec3 scene(vec2 p,float s,float fog,out float sky){
  // terrain
  vec3 n=vec3(a.rg*2.-1.,0.);n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));float dist=a.b*a.b/.9604*2900.;float z=265.+((1.-2.*uv.y)*.30+.07)*dist;
  float vis=smoothstep(b.r-.035,b.r+.02,ss)*(1.-smoothstep(b.g-.02,b.g+.035,ss))*step(b.r,b.g+.01);
- float df=max(0.,dot(n,l))*vis*up;float dn=vn(uv*vec2(2900.,1630.))*.6+vn(uv*vec2(1300.,730.))*.4;
+ float df=max(0.,dot(n,l))*vis*up;// grain finer than a pixel would crawl as the camera moves
+ float px=R.x/E.x;float dn=mix(.5,vn(uv*vec2(2900.,1630.)),smoothstep(1500.,4200.,px))*.6+mix(.5,vn(uv*vec2(1300.,730.)),smoothstep(700.,1900.,px))*.4;
  float sn=m.r;vec3 rock=mix(vec3(.070,.064,.064),vec3(.235,.200,.165),clamp(m.g+(dn-.5)*.30,0.,1.));
  rock=mix(rock,mix(vec3(.060,.070,.036),vec3(.135,.120,.070),m.g),smoothstep(.55,.80,n.z)*smoothstep(225.,130.,z));
  vec3 al=mix(rock,vec3(.83,.87,.93)*(.93+.10*dn),sn);
@@ -79,25 +85,28 @@ vec3 scene(vec2 p,float s,float fog,out float sky){
  f=clamp(f+mist*(.75+fog*1.5),0.,.96);
  g=mix(g,fc,f);
  g=mix(g,col,sky);}
- // the person gets the same sun, sky light and haze as the rock they stand on
- vec2 mp=(p-man.xy)/man.zw;
- if(cell.z>0.&&all(greaterThan(mp,vec2(.01)))&&all(lessThan(mp,vec2(.99)))){
-  vec2 at=(mp+cell.xy)/vec2(8.,9.);float on=texture2D(Pe,at+vec2(0.,2./3.)).g*cell.z;
-  vec3 al=texture2D(Pe,at).rgb,pn=texture2D(Pe,at+vec2(0.,1./3.)).rgb;al*=al;vec2 f2=pn.rg*2.-1.;
-  vec3 nn=vec3(f2.x,-sqrt(max(0.,1.-dot(f2,f2))),f2.y);float df=max(0.,dot(nn,l))*(.30+.70*pn.b)*up;
-  vec3 am=mix(zen*.8+hz*.35,vec3(.045,.065,.13),night)*(.20+.95*pn.b)*(.72+.38*nn.z)+hz*up*.16*max(0.,-nn.z);
-  g=mix(g,mix(al*(df*sunc*mix(3.3,2.9,day)+am*1.25),fc,.34),on);}
+ // wind tears loose snow off the tip; w is in metres, downwind and down from it
+ vec2 w=(C+(p-.5)*E+Pa*.23-tip)/vec2(.011,.0195);
+ if(topOn>0.&&w.x>-.05&&w.x<4.2&&abs(w.y)<1.5){
+  float s1=max(w.x,0.),wide1=.05+.24*s1,yc=.06-.05*s1+.10*s1*(vn(vec2(s1*.9-t*.8,3.))-.5);
+  float y1=(w.y-yc)/wide1,n1=fb(vec2(s1*1.5-t*1.5,w.y*3.4+t*.12)),n2=fb(vec2(s1*4.2-t*3.1,w.y*9.));
+  float d1=exp(-y1*y1*1.6)*smoothstep(.30,.72,n1*.72+n2*.36)*smoothstep(-.05,.12,w.x)*exp(-s1*.62)*smoothstep(4.2,2.6,s1);
+  g=mix(g,sunc*up*.95+zen*.45+hz*.18,min(.85*d1*topOn,.8));}
  return g;
 }
 float zAt(vec2 uv){float b=texture2D(A,uv).b;float d=b*b/.9604*2900.;return 265.+((1.-2.*uv.y)*.30+.07)*d;}
 void main(){
- vec2 p=v;float sky;vec3 c;
- if(fx==7.){float q=k<5.&&k>=0.?k:9.;if(q<5.){float s=exp2(7.-q);vec2 g=vec2(max(2.,s));p=(floor(v*R/g)+.5)*g/R;}c=scene(p,S,0.,sky);}
+ float sky;vec3 c;
+ // Upframe: the mountains start out low resolution, and each block splits into finer ones at its own moment.
+ // Blocks are fixed to the valley, so they do not shimmer as the camera moves.
+ if(fx==7.){vec2 uv=C+(v-.5)*E,g=vec2(.0045,.0080);float lv=floor(k*4.-h2(floor(uv/g)));sky=1.;
+  if(lv<3.){g/=exp2(max(lv,0.));c=scene(((floor(uv/g)+vec2(.5,.9))*g-C)/E+.5,S,0.,sky);}
+  if(sky>.5)c=scene(v,S,0.,sky);else if(amt<1.)c=mix(scene(v,S,0.,sky),c,amt);}
  else if(fx==6.){float rad=length((v-fo)*vec2(R.x/R.y,1.));c=scene(v,S,0.,sky);float m=smoothstep(0.,.02,k-rad);
   if(m>0.){float cs=max(7.,R.x/150.);mat2 r=mat2(.866,.5,-.5,.866);vec2 g=r*(v*R)/cs,ce=(floor(g)+.5);vec2 cp=(ce*cs)*r/R;float sk;vec3 o=scene(cp,S,0.,sk);float l=dot(o,vec3(.3,.59,.11));float dd=length(g-ce);vec3 ink=mix(vec3(.10,.10,.36),vec3(.92,.22,.36),step(ce.y*cs/R.y,.52)*0.+smoothstep(.2,.55,o.r-o.b+.25));vec3 pr=mix(vec3(.985,.95,.88),ink,smoothstep(.08,-.08,dd-.74*sqrt(clamp(1.08-l,0.,1.))));c=mix(c,pr,m);}}
  else if(fx==2.){bool in1=all(greaterThan(v,win0))&&all(lessThan(v,win1));c=scene(v,S,0.,sky);if(!in1){c=mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.4)*.55,amt);}
   vec2 e=max(win0-v,v-win1)*R;float o=max(e.x,e.y);float w=R.y/360.;c=mix(c,vec3(1.),smoothstep(w,0.,abs(o)-w*.35)*amt);vec2 cn=min(abs(v-win0),abs(v-win1))*R;if(max(cn.x,cn.y)<w*3.4)c=mix(c,vec3(1.),amt);
-  vec2 lp=(v-win0)*R/lab;if(all(greaterThan(lp,vec2(0.)))&&all(lessThan(lp,vec2(1.))))c=mix(c,vec3(1.),texture2D(La,lp).r*amt);}
+  vec2 lp=((v-win0)*R-w*5.)/lab;if(all(greaterThan(lp,vec2(0.)))&&all(lessThan(lp,vec2(1.))))c=mix(c,mix(c*.12,vec3(1.),texture2D(La,lp).r),amt);}
  else if(fx==3.){c=scene(v,S,(1.-k)*amt,sky);}
  else{c=scene(v,S,0.,sky);
   vec2 uv=C+(v-.5)*E;float d0=texture2D(A,uv).b;uv+=Pa*(1.-min(d0,.9)/.9)*.9;

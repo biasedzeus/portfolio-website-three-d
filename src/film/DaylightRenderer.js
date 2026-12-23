@@ -3,7 +3,7 @@ import fragmentSource from "./daylight.frag.glsl?raw";
 import { mixPose, poseAt, restingPose, viewOf } from "./camera";
 import { clamp, easeInOut, easeOut, mix, smooth } from "./math";
 import { EFFECT, titleLines } from "./scenes";
-import { LOOKOUT_PEAK, loadLookout, lookoutAt } from "./lookout";
+import { CLOSE_UP, SUMMIT_DEPTH, TIP, loadSummit, summitDetail } from "./summit";
 import { reframe } from "./reframe";
 import { NOISE_SIZE, createNoise } from "./noise";
 
@@ -24,6 +24,8 @@ const RIDGE_SAMPLES = 1024;
 const RIDGE_ROWS = 576;
 /** How far away the peaks are, as stored in the terrain; decides how much the pointer shifts them. */
 const PEAK_DEPTH = 0.71;
+/** The moment reduced motion shows, where the usual one falls halfway through a change. */
+const STILL_AT = { vfxai: 6.6 };
 /** Where on the mountain the halftone print starts, in valley coordinates. */
 const PRINT_START = [0.655, 0.43];
 
@@ -54,7 +56,7 @@ function effectProgress(id, t) {
     case "halftone":
       return 1.4 * easeInOut((t - 2.3) / 1.9) * (1 - easeInOut((t - 6) / 1.4));
     case "upframe":
-      return Math.floor((t - 1.9) / 0.8);
+      return clamp((t - 2.6) / 3.4);
     case "granitestack":
       return easeInOut((t - 1.6) / 4) * 1.15;
     case "gethired":
@@ -65,7 +67,9 @@ function effectProgress(id, t) {
 }
 
 /** Effects fade in while the camera arrives and out before it leaves. */
-const effectAmount = (t, duration) => smooth((t - 0.2) / 1.4) * smooth((duration - t) / 0.8);
+const effectAmount = (id, t, duration) =>
+  // Upframe is low resolution from the moment it appears.
+  id === "upframe" ? clamp(t / 0.4) : smooth((t - 0.2) / 1.4) * smooth((duration - t) / 0.8);
 
 /**
  * Draws one frame of the valley. The terrain is baked into two images, so the
@@ -98,14 +102,14 @@ export default class DaylightRenderer {
     this.build();
 
     this.quality = 1;
-    loadLookout().then(
-      (lookout) => {
+    loadSummit().then(
+      (summit) => {
         if (this.disposed) return;
-        this.lookout = lookout;
-        this.setTexture("Pe", 5, lookout);
+        this.summit = summit;
+        this.setTexture("Su", 5, summit);
         this.onReady();
       },
-      (error) => console.error(error) // the film still plays, without them
+      (error) => console.error(error) // the film still plays, with a softer summit
     );
     loadTerrain({
       maxSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
@@ -160,8 +164,9 @@ export default class DaylightRenderer {
     this.setTexture("M", 3, new Uint8Array([0, 128, 0, 255]));
     this.setTexture("La", 4, new Uint8Array([0, 0, 0, 255]));
     this.labelKey = "";
-    this.setTexture("Pe", 5, this.lookout ?? new Uint8Array([0, 0, 0, 255]));
+    this.setTexture("Su", 5, new Uint8Array([0, 0, 0, 255]));
     this.setTexture("No", 6, createNoise(), { size: NOISE_SIZE, filter: gl.NEAREST });
+    if (this.summit) this.setTexture("Su", 5, this.summit);
     if (this.terrain) this.uploadTerrain();
     this.titleKey = "";
   }
@@ -300,21 +305,23 @@ export default class DaylightRenderer {
     this.setTexture("Ti", 2, canvas);
   }
 
-  /** The crop's name, in a small texture the shader puts in its corner. */
+  /** The crop's name, on a small dark tag the shader puts in its corner. */
   drawLabel(label) {
     const size = Math.round((15 * this.canvas.width) / this.width);
     const key = `${label},${size}`;
     if (key === this.labelKey) return;
     this.labelKey = key;
     const canvas = this.labelCanvas;
-    canvas.width = size * 5;
-    canvas.height = size * 2;
+    const font = `700 ${size}px Archivo, sans-serif`;
     const ctx = canvas.getContext("2d");
+    ctx.font = font;
+    canvas.width = Math.ceil(ctx.measureText(label).width + size * 1.1);
+    canvas.height = Math.round(size * 1.7);
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#fff";
-    ctx.font = `700 ${size}px Archivo, sans-serif`;
-    ctx.fillText(label, size * 0.7, size * 1.6);
+    ctx.font = font; // resizing the canvas cleared it
+    ctx.fillText(label, size * 0.55, size * 1.2);
     this.setTexture("La", 4, canvas);
     this.setUniform("lab", canvas.width, canvas.height);
   }
@@ -322,23 +329,15 @@ export default class DaylightRenderer {
   /** Ties a scene's effect to the mountain it plays out on. */
   placeEffect(scene, view, shift) {
     const { id, elapsed, duration } = scene;
-    const near = (1 - PEAK_DEPTH / 0.9) * 0.9;
-    const onScreen = (u, v) => [
-      (u - shift[0] * near - view.cx) / view.w + 0.5,
-      (v - shift[1] * near - view.cy) / view.h + 0.5,
-    ];
-    const person = this.lookout && lookoutAt(scene, this.ridgeAt(LOOKOUT_PEAK));
-    if (person) {
-      const [left, top, right, bottom] = person.box;
-      const [x, y] = onScreen(left, top);
-      this.setUniform("man", x, y, (right - left) / view.w, (bottom - top) / view.h);
-      this.setUniform("cell", person.frame % 8, Math.floor(person.frame / 8), person.alpha);
-    } else {
-      this.setUniform("cell", 0, 0, 0);
-    }
+    const onScreen = (u, v, depth = PEAK_DEPTH) => {
+      const near = 0.9 - depth;
+      return [(u - shift[0] * near - view.cx) / view.w + 0.5, (v - shift[1] * near - view.cy) / view.h + 0.5];
+    };
+    this.setUniform("topOn", this.summit ? summitDetail(view.h) : 0);
+    this.setUniform("top", ...CLOSE_UP);
+    this.setUniform("tip", TIP.u, TIP.v);
     if (id === "vfxai") {
-      const peak = onScreen(LOOKOUT_PEAK, this.ridgeAt(LOOKOUT_PEAK));
-      const { box, label } = reframe(elapsed, peak, this.width / this.height);
+      const { box, label } = reframe(elapsed, onScreen(TIP.u, TIP.v, SUMMIT_DEPTH), this.width / this.height);
       this.setUniform("win0", box[0], box[1]);
       this.setUniform("win1", box[2], box[3]);
       this.drawLabel(label);
@@ -353,16 +352,17 @@ export default class DaylightRenderer {
   /**
    * `scene` comes from sceneAt(). `flight` carries the picture over from
    * wherever it was when someone jumped to another scene: { pose, sun, progress }.
+   * `held` is how long the film has been resting on its last scene, in seconds.
    * `still` holds the camera, letters and effects in place for reduced motion.
    */
-  draw({ scene: live, sun: liveSun, clock, mono, pointerX, pointerY, still, flight }) {
+  draw({ scene: live, sun: liveSun, clock, held, mono, pointerX, pointerY, still, flight }) {
     const { gl } = this;
     if (!this.width || this.disposed || gl.isContextLost()) return;
     const aspect = this.width / this.height;
-    const scene = still ? { ...live, elapsed: Math.min(5.4, live.duration - 1), previous: undefined } : live;
+    const scene = still ? { ...live, elapsed: STILL_AT[live.id] ?? Math.min(5.4, live.duration - 1), previous: undefined } : live;
     const { id, elapsed, duration } = scene;
 
-    let pose = still ? restingPose(id, aspect) : poseAt(scene, aspect);
+    let pose = still ? restingPose(id, aspect) : poseAt(scene, aspect, held);
     let sun = liveSun;
     if (flight) {
       const arrived = smooth(flight.progress);
@@ -372,7 +372,7 @@ export default class DaylightRenderer {
     this.pose = pose;
     this.sun = sun;
     const view = viewOf(pose, aspect);
-    const shift = [pointerX * 0.008, pointerY * 0.004];
+    const shift = [pointerX * 0.008 + (pose[3] ?? 0), pointerY * 0.004];
 
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this.drawTitle(scene);
@@ -388,7 +388,7 @@ export default class DaylightRenderer {
     this.setUniform("lt", still || id !== "open" ? 1 : 0.35 + 0.65 * clamp(elapsed / 0.5));
     this.setUniform("fx", EFFECT[id] ?? 0);
     this.setUniform("k", effectProgress(id, elapsed));
-    this.setUniform("amt", effectAmount(elapsed, duration));
+    this.setUniform("amt", effectAmount(id, elapsed, duration));
 
     this.placeEffect(scene, view, shift);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
