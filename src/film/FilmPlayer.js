@@ -9,6 +9,7 @@ const MIN_FRAME_MS = 9.2; // draws every refresh, or every second one on 120 Hz 
 const SLOW_FRAME_MS = 20;
 const FRAMES_TO_JUDGE = 40;
 const FLIGHT_SECONDS = 2;
+const SAME_PRESS_MS = 500;
 const DRAG_PIXELS = 6; // less than this is a click
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -139,8 +140,11 @@ export default class FilmPlayer {
     // Once the film is over, pressing its first clip plays it again.
     if (ended && sceneAt(cut, time).id === cut[0]) {
       this.begin();
+      this.restartedAt = performance.now();
       return;
     }
+    // The slider can report the rest of that same press; it would stop the film again.
+    if (performance.now() - this.restartedAt < SAME_PRESS_MS) return;
     this.flight = null;
     this.pause();
     this.seek(time);
