@@ -9,7 +9,7 @@ export const FULL_CUT = ["open", ...portfolioProjects.map((p) => p.id), "end"];
 export const projectById = Object.fromEntries(portfolioProjects.map((p) => [p.id, p]));
 
 const DEFAULT_SECONDS = 8;
-const SECONDS = { open: 6, end: 12 };
+const SECONDS = { open: 6, end: 18 };
 export const durationOf = (id) => SECONDS[id] ?? DEFAULT_SECONDS;
 
 const CARDS = {

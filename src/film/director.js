@@ -34,7 +34,7 @@ export const EDITS = [
   { label: "Golden hour", apply: ({ cut }) => ({ time: daylightOf(cut) * 0.93, message: "Golden hour." }) },
   {
     label: "Northern lights",
-    apply: ({ cut }) => ({ time: startOf(cut, "end") + 0.01, message: "Straight to the northern lights." }),
+    apply: ({ cut }) => ({ time: startOf(cut, "end") + 3, message: "Straight to the northern lights." }),
   },
   { label: "Make it vertical", apply: () => ({ frame: "tall", message: "Reframed to vertical." }) },
   {

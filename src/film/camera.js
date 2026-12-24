@@ -4,14 +4,19 @@ import { durationOf } from "./scenes";
 import { TIP } from "./summit";
 
 /** Seconds the camera takes to travel from the last scene's shot to this one's. */
-export const TRAVEL_SECONDS = 2.2;
+const TRAVEL_SECONDS = 2.2;
+/** The same for the closing night, which the camera drifts into. */
+const NIGHT_TRAVEL_SECONDS = 8;
 const VALLEY_ASPECT = 16 / 9;
 /** Height of the main summit in the valley. */
 const SUMMIT = 0.294;
 /** How far the picture keeps from the valley's left and right edges. */
 const EDGE_X = 0.012;
 /** When the closing drift begins, in seconds before the film ends. */
-const DRIFT_LEAD = 5;
+const DRIFT_LEAD = 8;
+/** How long the closing move takes to come in, and to sway to both sides and back. */
+const CLOSER_SECONDS = 28;
+const SWAY_SECONDS = 72;
 
 /**
  * Every scene is a slow move between two poses: centre x, centre y and zoom
@@ -88,8 +93,9 @@ export function poseAt({ id, elapsed, duration, previous }, aspect, held = 0) {
   const pose = shotPose(id, elapsed / duration, aspect);
   const drifting = elapsed - duration + DRIFT_LEAD + held;
   if (id === "end" && drifting > 0) return drift(pose, drifting, aspect);
-  if (!previous || elapsed >= TRAVEL_SECONDS) return pose;
-  return mixPose(shotPose(previous, 1, aspect), pose, smooth(elapsed / TRAVEL_SECONDS));
+  const travel = id === "end" ? NIGHT_TRAVEL_SECONDS : TRAVEL_SECONDS;
+  if (!previous || elapsed >= travel) return pose;
+  return mixPose(shotPose(previous, 1, aspect), pose, smooth(elapsed / travel));
 }
 
 /**
@@ -98,13 +104,13 @@ export function poseAt({ id, elapsed, duration, previous }, aspect, held = 0) {
  * the camera never stops, and stays clear of the valley's edges, where it would.
  */
 function drift([x, y, zoom], seconds, aspect) {
-  const closer = smooth(seconds / 14);
+  const closer = smooth(seconds / CLOSER_SECONDS);
   const magnify = 1 + 0.2 * closer;
   const [restX, , restZoom] = restingPose("end", aspect);
   const { w } = viewOf([restX, 0.5, restZoom * 1.2], aspect);
   const reach = 0.075 * w;
   const middle = Math.min(restX + 0.02, 1 - w / 2 - EDGE_X - reach);
-  const sway = Math.sin((seconds / 28) * 2 * Math.PI) * reach;
+  const sway = Math.sin((seconds / SWAY_SECONDS) * 2 * Math.PI) * reach;
   return [
     x + (middle - restX + sway) * closer,
     // The summit stays at the same height on screen, so it never climbs over the title.

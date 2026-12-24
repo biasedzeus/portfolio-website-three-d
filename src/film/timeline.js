@@ -28,9 +28,14 @@ export function sceneAt(cut, time) {
   return { id, duration, elapsed: Math.min(rest, duration - 0.001), previous: cut[index - 1] };
 }
 
+/** How long the last light takes to leave the sky. */
+const NIGHTFALL_SECONDS = 5.5;
+
 /** Sun position: 0 is the eastern horizon, 1 the western one, above 1 is night. */
 export function sunAt(cut, time) {
   const day = daylightOf(cut);
   if (time < day) return mix(0.045, 0.955, time / day);
-  return mix(0.955, 1.16, clamp((time - day) / 2.4));
+  // Dusk starts at once, then the last of it lingers.
+  const left = 1 - clamp((time - day) / NIGHTFALL_SECONDS);
+  return mix(0.955, 1.16, 1 - left * left);
 }
