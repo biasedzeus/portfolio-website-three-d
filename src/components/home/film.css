@@ -164,7 +164,8 @@
   height: 40px;
   border-radius: 4px;
 }
-.film-track:focus-within {
+/* Only for the keyboard: a click already shows where it landed. */
+.film-track:has(:focus-visible) {
   outline: 3px solid rgb(var(--accent));
   outline-offset: 3px;
 }
